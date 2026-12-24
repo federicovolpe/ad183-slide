@@ -1,0 +1,1629 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>AD183 · Sviluppare applicazioni in Java EEMappa</title>
+<style>
+:root{--bg:#0D0F12;--card:#1F2329;--bd:#3A3D42;--ink:#E8EAED;--dim:#8A9099;--red:#EE0000}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Red Hat Text','Segoe UI',system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+svg#map{position:fixed;inset:0;width:100vw;height:100vh;touch-action:none;cursor:grab;display:block}
+svg#map.grab{cursor:grabbing}
+.sans{font-family:'Red Hat Display','Red Hat Text','Segoe UI',system-ui,sans-serif}
+.mono{font-family:'Source Code Pro',ui-monospace,Menlo,Consolas,monospace}
+.serif{font-family:Georgia,'Times New Roman',serif}
+.ipt,.wpod{cursor:pointer}.clk{cursor:pointer}.clk:hover{filter:brightness(1.4)}.lkhit{cursor:pointer}
+.ipt-ring{animation:pulse 2.2s ease-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+.hud{position:fixed;z-index:5;background:rgba(20,22,26,.88);border:1px solid var(--bd);border-radius:14px;backdrop-filter:blur(6px)}
+#top{left:16px;top:14px;padding:10px 16px;max-width:calc(100vw - 260px)}
+#top h1{font-size:16px;margin:0;font-weight:800;letter-spacing:.2px}
+#top h1 b{color:var(--red)}
+#ver{color:var(--dim);font-weight:600;margin-left:2px}
+#crumb{font-size:13px;color:var(--dim);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#crumb .cur{color:var(--ink);font-weight:700}
+#level{font-size:12px;color:var(--dim);margin-top:2px}
+#btns{right:16px;top:14px;display:flex;gap:6px;padding:6px}
+#top{max-width:calc(50vw - 240px)}
+#srch{left:50%;transform:translateX(-50%);top:14px;width:clamp(220px,calc(100vw - 900px),400px);padding:6px}
+#q{width:100%;height:40px;border:1px solid var(--bd);border-radius:10px;background:#0F1115;color:var(--ink);font:inherit;font-size:15px;padding:0 12px 0 38px;outline:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%238A9099' stroke-width='2.5' stroke-linecap='round'><circle cx='11' cy='11' r='7'/><path d='M20 20l-4-4'/></svg>");background-repeat:no-repeat;background-position:12px 50%}
+#q:focus{border-color:#4DA3FF}
+#qres{display:none;margin-top:6px;max-height:min(62vh,560px);overflow:auto;border-radius:10px}
+#qres.open{display:block}
+.qr{padding:8px 12px;cursor:pointer;border-radius:8px}
+.qr:hover,.qr.sel{background:#262B33}
+.qr .qt{font-weight:700;font-size:14.5px}
+.qr .qb{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#0B0D10;padding:1px 7px;border-radius:10px;margin-right:8px;vertical-align:1px}
+.qr .qs{font-size:12.5px;color:var(--dim);margin-top:2px;line-height:1.35}
+.qr mark{background:#4DA3FF33;color:#CFE4FF;border-radius:3px;padding:0 1px}
+.qnone{padding:10px 12px;color:var(--dim);font-size:14px}
+#vers{margin-left:14px}#vers a{color:var(--dim);text-decoration:none;margin-right:10px}#vers a:hover{color:var(--ink)}#vers a.cur{color:var(--ink);font-weight:800;border-bottom:2px solid var(--red)}
+button{font:inherit;color:var(--ink);background:#262A30;border:1px solid var(--bd);border-radius:10px;min-width:40px;height:40px;cursor:pointer;font-size:15px;padding:0 12px}
+button:hover{background:#30353C;border-color:#5a5f66}
+button.pri{background:var(--red);border-color:var(--red);font-weight:700}
+body.touring #b-tour{background:#fff;color:#000}
+#mmwrap{left:16px;bottom:16px;padding:6px}
+#mm{display:block;border-radius:8px;cursor:pointer}
+#hint{left:50%;bottom:16px;transform:translateX(-50%);padding:8px 16px;font-size:13px;color:var(--dim);white-space:nowrap}
+body.touring #hint{display:none}
+#tourlabel{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:6;padding:10px 22px;background:var(--red);border-radius:30px;font-weight:800;display:none}
+body.touring #tourlabel{display:block}
+#tip{position:fixed;z-index:9;display:none;pointer-events:none;max-width:300px;padding:8px 12px;background:#0B0D10;border:1px solid #5a5f66;border-radius:10px;font-size:14px;font-weight:700;line-height:1.3;box-shadow:0 6px 20px rgba(0,0,0,.5)}#tip small{display:block;font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#4DA3FF;margin-bottom:2px}
+#hc{position:fixed;z-index:9;display:none;pointer-events:none;width:min(560px,92vw);background:#171A1F;border:1px solid #5a5f66;border-radius:14px;padding:12px 14px 12px;box-shadow:0 10px 40px rgba(0,0,0,.6)}#hc .ht{font-weight:800;font-size:17px;margin-bottom:8px;font-family:'Red Hat Display','Red Hat Text',sans-serif}#hc .ht small{display:block;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:#4DA3FF;margin-bottom:2px}#hc .pawrap{margin:0}
+#info{position:fixed;z-index:8;top:0;right:0;bottom:0;width:min(var(--infow,440px),100vw);background:#171A1F;border-left:1px solid var(--bd);transform:translateX(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);overflow:hidden}
+#info-sc{height:100%;overflow:auto;padding:22px 24px 40px 28px}
+#info-grip{position:absolute;left:0;top:0;bottom:0;width:12px;cursor:ew-resize;z-index:3;touch-action:none}
+#info-grip::after{content:'';position:absolute;left:4px;top:50%;width:4px;height:64px;margin-top:-32px;border-radius:3px;background:#4C5158;transition:background .15s,height .15s}
+#info-grip:hover::after,body.resizing #info-grip::after{background:#4DA3FF;height:96px;margin-top:-48px}
+body.resizing{cursor:ew-resize;user-select:none}body.resizing #info{transition:none}
+#info.open{transform:none}
+#info.wide{width:min(var(--infow,580px),100vw)}
+.vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:rgba(238,0,0,.92);color:#fff;font-size:14px;line-height:34px;text-align:center;padding-left:2px;box-sizing:border-box}
+.vdur{position:absolute;right:5px;bottom:4px;font-size:11px;font-weight:700;background:rgba(0,0,0,.75);padding:1px 5px;border-radius:5px}
+.vsec{margin-top:22px;border-top:1px solid var(--bd);padding-top:12px}
+.vhead{font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#EE0000;margin-bottom:8px}
+.vcard{margin-bottom:12px;cursor:pointer}
+.vthumb{position:relative;aspect-ratio:16/9;width:100%;background-size:cover;background-position:center;background-color:#0B0D10;border:1px solid var(--bd);border-radius:8px;overflow:hidden}
+.vcard:hover .vthumb{border-color:#4DA3FF}
+.vthumb .vplay{width:54px;height:54px;line-height:54px;font-size:22px}
+.vthumb video{position:absolute;inset:0;width:100%;height:100%;background:#000}
+.vcard.playing{cursor:default}
+.vmeta{margin-top:6px;font-size:14px}.vmeta b{display:block;color:#fff}.vmeta small{color:var(--dim);font-size:12.5px}
+.vmeta a,.verr a{color:#4DA3FF}.verr{font-size:13px;margin-top:4px;color:#FFB4B4}
+.pawrap{margin:4px 0 14px}
+svg.pa{display:block;width:100%;height:auto;background:#13161B;border:1px solid var(--bd);border-radius:12px 12px 0 0}
+.pbar{height:7px;background:#262A30;border:1px solid var(--bd);border-top:0;border-radius:0 0 12px 12px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:#4DA3FF}
+#info .tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#0B0D10;padding:3px 10px;border-radius:20px}
+#info h2{margin:12px 0 6px;font-size:26px;line-height:1.15;font-family:'Red Hat Display','Red Hat Text',system-ui,sans-serif}
+#info .body{font-size:15.5px;line-height:1.55;color:#D5D8DD}
+#info .body p{margin:.7em 0}
+#info .body ul{padding-left:20px}
+#info .body li{margin:.3em 0}
+#info .body b{color:#fff}
+#info .body code,#info .body pre{font-family:'Source Code Pro',ui-monospace,monospace}
+#info .body code{background:#262A30;padding:1px 6px;border-radius:5px;font-size:.92em}
+#info .body pre{background:#0B0D10;border:1px solid var(--bd);border-radius:10px;padding:12px 14px;font-size:13.5px;overflow:auto;color:#EDEDED;white-space:pre-wrap}
+#info .ref{font-size:13px;color:var(--dim);border-top:1px solid var(--bd);padding-top:10px;margin-top:18px}
+#info .x{position:absolute;right:14px;top:14px}
+#index{position:fixed;z-index:7;left:0;top:0;bottom:0;width:min(330px,100vw);background:#171A1F;border-right:1px solid var(--bd);transform:translateX(-105%);transition:transform .3s;overflow:auto;padding:70px 16px 30px}
+#index.open{transform:none}
+#index .x{position:absolute;right:12px;top:12px}
+.idx-p{margin-top:14px;padding:8px 12px;border-left:4px solid;cursor:pointer;background:#1D2127;border-radius:0 10px 10px 0}
+.idx-p small{display:block;color:var(--dim);font-size:12px}
+.idx-s{padding:7px 12px 7px 24px;font-size:14px;color:#C9CDD3;cursor:pointer;border-radius:8px}
+.idx-s:hover,.idx-p:hover{background:#262B33}
+@media(max-width:1000px){#srch{left:16px;transform:none;top:auto;bottom:16px;width:min(360px,calc(100vw - 32px))}#mmwrap{display:none}#qres{position:absolute;bottom:56px;left:6px;right:6px;margin:0;background:#171A1F;border:1px solid var(--bd)}#top{max-width:calc(100vw - 32px)}}
+@media(max-width:700px){#hint{display:none}#top{max-width:calc(100vw - 32px);top:62px}#btns{left:16px;right:16px;justify-content:space-between}#info{width:100vw;top:auto;height:62vh;border-left:0;border-top:1px solid var(--bd);transform:translateY(105%)}#info-grip{display:none}}
+</style><meta name="copyright" content="© 2026 Federico Volpe. CC BY-NC-ND 4.0"></head>
+<body>
+<svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="top" class="hud"><h1><b id="brand"></b><span id="subtitle"></span><span id="ver"></span></h1><div id="crumb"></div><div id="level"><span id="lvl"></span><span id="vers"></span></div></div>
+<div id="srch" class="hud"><input id="q" type="search" placeholder="Cerca…  (Ctrl+F)" autocomplete="off" spellcheck="false"><div id="qres"></div></div>
+<div id="btns" class="hud"><button id="b-idx" title="Indice">☰ Indice</button><button id="b-tour" class="pri" title="Tour guidato">▶ Tour</button><button id="b-lnk" title="Mostra / nascondi le linee di collegamento">Linee</button><button id="b-home" title="Panoramica">⌂</button><button id="b-out" title="Zoom -">−</button><button id="b-in" title="Zoom +">+</button></div>
+<div id="mmwrap" class="hud"><svg id="mm" xmlns="http://www.w3.org/2000/svg"></svg></div>
+<div id="hint" class="hud">Rotella o pizzico = zoom · trascina = muovi · clic su componenti, linee e punti <b style="color:#4DA3FF">(i)</b> = spiegazione · passa sulle linee per illuminarle · doppio clic = entra</div>
+<div id="tourlabel"></div><div id="tip"></div><div id="hc"></div>
+<div id="index"><button class="x" id="x-idx">✕</button><div id="idx-list"></div></div>
+<div id="info"><div id="info-grip" title="Trascina per allargare o restringere · doppio clic per ripristinare"></div><button class="x" id="x-info">✕</button><div id="info-sc"><span class="tag"></span><h2></h2><div class="body"></div></div></div>
+<script>/*SCHEMI-DATA*/window.__SCHEMI={"s11": [["https://federicovolpe.github.io/ad183-slide/Schemi_animati/cap1/AD183-cap1-1-Applicazioni-enterprise.html", "Le applicazioni enterprise"]], "s13": [["https://federicovolpe.github.io/ad183-slide/Schemi_animati/cap1/AD183-cap1-3-Java-EE-e-Java-SE.html", "Java EE e Java SE"]], "s15": [["https://federicovolpe.github.io/ad183-slide/Schemi_animati/cap1/AD183-cap1-5-Java-Community-Process.html", "Il Java Community Process"]], "s17": [["https://federicovolpe.github.io/ad183-slide/Schemi_animati/cap1/AD183-cap1-7-Architettura-multi-tier.html", "L'architettura multi-tier"]], "s19": [["https://federicovolpe.github.io/ad183-slide/Schemi_animati/cap1/AD183-cap1-9-JBDS-e-Maven.html", "Gli strumenti: JBDS e Maven"]], "s21": [["https://federicovolpe.github.io/ad183-slide/Schemi_animati/cap2/AD183-cap2-1-Application-server.html", "L'application server e JBoss EAP"]], "s23": [["https://federicovolpe.github.io/ad183-slide/Schemi_animati/cap2/AD183-cap2-3-Risorse-JNDI.html", "Le risorse JNDI"]], "s25": [["https://federicovolpe.github.io/ad183-slide/Schemi_animati/cap2/AD183-cap2-5-Pacchettizzare-e-distribuire.html", "Pacchettizzare e distribuire"]], "s31": [["https://federicovolpe.github.io/ad183-slide/Schemi_animati/cap3/AD183-cap3-1-Da-POJO-a-EJB.html", "Da POJO a EJB"]], "s33": [["https://federicovolpe.github.io/ad183-slide/Schemi_animati/cap3/AD183-cap3-3-EJB-locali-e-remoti.html", "EJB in locale e in remoto"]], "s35": [["https://federicovolpe.github.io/ad183-slide/Schemi_animati/cap3/AD183-cap3-5-Ciclo-di-vita-EJB.html", "Il ciclo di vita degli EJB"]], "s37": [["https://federicovolpe.github.io/ad183-slide/Schemi_animati/cap3/AD183-cap3-7-Transazioni.html", "Transazioni implicite ed esplicite"]], "s41": [["https://federicovolpe.github.io/ad183-slide/Schemi_animati/cap4/AD183-cap4-1-API-di-persistenza.html", "L'API di persistenza"]], "s43": [["https://federicovolpe.github.io/ad183-slide/Schemi_animati/cap4/AD183-cap4-3-Persistere-i-dati.html", "Persistere i dati"]], "s45": [["https://federicovolpe.github.io/ad183-slide/Schemi_animati/cap4/AD183-cap4-5-Bean-Validation.html", "Bean Validation"]], "s47": [["https://federicovolpe.github.io/ad183-slide/Schemi_animati/cap4/AD183-cap4-7-Le-query.html", "Le query JPQL"]], "s51": [["https://federicovolpe.github.io/ad183-slide/Schemi_animati/cap5/AD183-cap5-1-Relazioni.html", "Le relazioni tra entity"]], "s53": [["https://federicovolpe.github.io/ad183-slide/Schemi_animati/cap5/AD183-cap5-3-Many-to-many.html", "Le relazioni many-to-many"]], "s61": [["https://federicovolpe.github.io/ad183-slide/Schemi_animati/cap6/AD183-cap6-1-Web-service.html", "I web service"]], "s63": [["https://federicovolpe.github.io/ad183-slide/Schemi_animati/cap6/AD183-cap6-3-REST-con-JAX-RS.html", "Creare servizi REST con JAX-RS"]], "s65": [["https://federicovolpe.github.io/ad183-slide/Schemi_animati/cap6/AD183-cap6-5-Consumare-un-servizio-REST.html", "Consumare un servizio REST"]], "s71": [["https://federicovolpe.github.io/ad183-slide/Schemi_animati/cap7/AD183-cap7-1-Dependency-e-resource-injection.html", "Dependency injection e resource injection"]], "s73": [["https://federicovolpe.github.io/ad183-slide/Schemi_animati/cap7/AD183-cap7-3-Gli-scope.html", "Gli scope dei bean"]], "s81": [["https://federicovolpe.github.io/ad183-slide/Schemi_animati/cap8/AD183-cap8-1-La-messaggistica.html", "La messaggistica"]], "s83": [["https://federicovolpe.github.io/ad183-slide/Schemi_animati/cap8/AD183-cap8-3-Architettura-JMS.html", "L'architettura JMS"]], "s85": [["https://federicovolpe.github.io/ad183-slide/Schemi_animati/cap8/AD183-cap8-5-Un-client-JMS.html", "Un client JMS"]], "s87": [["https://federicovolpe.github.io/ad183-slide/Schemi_animati/cap8/AD183-cap8-7-Message-driven-bean.html", "I message-driven bean"]], "s91": [["https://federicovolpe.github.io/ad183-slide/Schemi_animati/cap9/AD183-cap9-1-La-specifica-JAAS.html", "La specifica JAAS"]], "s93": [["https://federicovolpe.github.io/ad183-slide/Schemi_animati/cap9/AD183-cap9-3-Security-domain.html", "Security domain in JBoss EAP"]], "s95": [["https://federicovolpe.github.io/ad183-slide/Schemi_animati/cap9/AD183-cap9-5-Proteggere-una-REST-API.html", "Proteggere una REST API"]]};document.addEventListener('click',function(e){const a=e.target.closest&&e.target.closest('.schemalink');if(a){e.stopPropagation();location.href=a.getAttribute('data-sl');}},true);</script>
+<script>
+window.__ICONS={"red-hat-logo": "data:image/png;base64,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"};
+
+/* Mappa infinita — MOTORE COMUNE a tutti i corsi: pan/zoom, scene animate a tempo, punti (i), pannello con animazioni.
+   Non contiene nulla di specifico di un corso: titolo, livelli, minimappa e ricerca si personalizzano da M.CFG e dagli hook
+   (M.minimapExtra, M.infoTarget, M.searchExtra) definiti dai file del corso (world/). Vedi docs/NUOVO_CORSO.md. */
+'use strict';
+const NS = 'http://www.w3.org/2000/svg';
+const M = window.M = {
+  W: 6000, H: 4500,
+  C: { red: '#EE0000', green: '#5BC25B', amber: '#F2A33A', blue: '#4DA3FF', grey: '#A9AEB5', card: '#1F2329',
+       border: '#4C5158', ink: '#F1F3F5', dim: '#B7BDC6', bg: '#0D0F12', dark: '#0B0D10', violet: '#B58CFF', teal: '#2EC4B6', coral: '#FF7A7A' },
+  ICON: {}, INFO: {}, projects: {}, scenes: [], sceneById: {}, lods: [], infoPts: [], pendingScenes: [],
+  view: { k: 1, x: 0, y: 0 }, freeze: null,
+};
+/* configurazione di default: il corso la sovrascrive in world/layout.js (Object.assign(M.CFG, {...})) */
+M.CFG = {
+  brand: 'Mappa', subtitle: 'la mappa infinita', docTitle: 'Mappa',          // intestazione in alto a sinistra e <title>
+  root: 'Panoramica',                                                          // prima briciola di pane
+  levels: ['Livello 1 · la panoramica', 'Livello 2 · i progetti', 'Livello 3 · le scene'],
+  homeTitle: 'La panoramica', accent: '#EE0000',
+};
+/* vero se la versione corrente include il capitolo n (mappa completa: sempre vero) */
+M.chOk = n => !M.ver || M.ver.upTo >= n;
+M.INSET = 74; M.shv = () => M.sh - M.INSET; M.cys = () => M.INSET + M.shv() / 2;
+M.SCENE_W = 880; M.SCENE_H = 540;
+const C = M.C;
+
+/* ---------- utilità DOM ---------- */
+function mk(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+M.mk = mk;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = (v, a, b) => { const x = clamp((v - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+M.clamp = clamp; M.smooth = smooth;
+
+function winNorm(t) {
+  if (t == null) return null;
+  if (typeof t === 'number') return [[t, 1e9]];
+  if (typeof t[0] === 'number') return [t];
+  return t;
+}
+function winOp(w, t, f) {
+  if (!w) return 1;
+  let o = 0;
+  for (const [a, b] of w) {
+    const v = clamp((t - a) / f, 0, 1) * (b >= 1e8 ? 1 : clamp((b - t) / f, 0, 1));
+    if (v > o) o = v;
+  }
+  return o;
+}
+function posAt(kf, t) {           // kf = [[t,x,y],...] interpolazione con ease
+  if (t <= kf[0][0]) return [kf[0][1], kf[0][2]];
+  for (let i = 1; i < kf.length; i++) {
+    if (t <= kf[i][0]) {
+      const a = kf[i - 1], b = kf[i], u = ease(clamp((t - a[0]) / Math.max(1e-6, b[0] - a[0]), 0, 1));
+      return [a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
+    }
+  }
+  const l = kf[kf.length - 1]; return [l[1], l[2]];
+}
+
+/* ---------- Scena: contenitore con linea del tempo ---------- */
+class SceneBuilder {
+  constructor(def, g) {
+    this.def = def; this.g = g; this.els = []; this.dur = def.dur || 14;
+    this.infoPts = [];
+  }
+  // registra un elemento: g = gruppo già creato dentro this.g
+  reg(g, o, x, y) {
+    o = o || {};
+    const h = { g, win: winNorm(o.t), f: o.fade == null ? .25 : o.fade, mv: o.mv || null, x: x || 0, y: y || 0,
+                dyn: o.dyn || null, pop: !!o.pop, last: -1, lastTr: '' };
+    if (h.mv) h.mv = h.mv.map(k => [k[0], k[1], k[2]]);
+    this.els.push(h);
+    return h;
+  }
+  update(t) {
+    for (const h of this.els) {
+      const op = winOp(h.win, t, h.f);
+      if (op !== h.last) {
+        h.last = op;
+        if (op <= 0.001) h.g.setAttribute('display', 'none'); else { h.g.removeAttribute('display'); h.g.style.opacity = op; }
+      }
+      if (op <= 0.001) continue;
+      let tr = '';
+      if (h.mv) { const p = posAt(h.mv, t); tr = `translate(${p[0].toFixed(1)},${p[1].toFixed(1)})`; }
+      else tr = `translate(${h.x},${h.y})`;
+      if (h.pop && op < 1) tr += ` scale(${(.7 + .3 * op).toFixed(3)})`;
+      if (tr !== h.lastTr) { h.g.setAttribute('transform', tr); h.lastTr = tr; }
+      if (h.dyn) h.dyn(t, op, h);
+    }
+  }
+
+  /* --- primitive --- */
+  el(x, y, o) { const g = mk('g', null, this.g); const h = this.reg(g, o, x, y); h.g = g; return h; }
+  text(x, y, str, o) {
+    o = o || {};
+    const h = this.el(x, y, o);
+    const lines = String(str).split('\n'), size = o.size || 22, lh = o.lh || 1.28;
+    const t = mk('text', { x: 0, y: 0, 'font-size': size, fill: o.fill || C.ink, 'text-anchor': o.anchor || 'start',
+      'font-weight': o.weight || 400, class: o.mono ? 'mono' : 'sans' }, h.g);
+    t.style.whiteSpace = 'pre';
+    lines.forEach((l, i) => { const s = mk('tspan', { x: 0, dy: i ? size * lh : 0 }, t); s.textContent = l; });
+    h.node = t; return h;
+  }
+  rect(x, y, w, hh, o) {
+    o = o || {};
+    const h = this.el(x, y, o);
+    mk('rect', { x: 0, y: 0, width: w, height: hh, rx: o.r == null ? 16 : o.r, fill: o.fill || C.card, stroke: o.stroke || 'none',
+      'stroke-width': o.sw || 2, 'stroke-dasharray': o.dash ? '12 8' : 'none', opacity: o.opacity == null ? 1 : o.opacity }, h.g);
+    return h;
+  }
+  icon(name, x, y, size, o) {            // centrata su (x,y)
+    o = o || {};
+    const h = this.el(x, y, o);
+    const src = M.ICON[name];
+    if (!src) { mk('rect', { x: -size / 2, y: -size / 2, width: size, height: size, fill: '#552', stroke: C.red }, h.g); mk('text', { 'font-size': 14, fill: '#fff' }, h.g, '?' + name); return h; }
+    const im = mk('image', { href: src, x: -size / 2, y: -size / 2, width: size, height: size, preserveAspectRatio: 'xMidYMid meet' }, h.g);
+    return h;
+  }
+  chip(x, y, str, o) {                   // pillola centrata su (x,y)
+    o = o || {};
+    const size = o.size || 18, w = o.w || Math.ceil(str.length * size * (o.mono ? .6 : .56) + 26), hh = o.h || size + 16;
+    const h = this.el(x, y, o);
+    mk('rect', { x: -w / 2, y: -hh / 2, width: w, height: hh, rx: hh / 2, fill: o.fill || '#14304A', stroke: o.stroke || 'none', 'stroke-width': 2 }, h.g);
+    const t = mk('text', { x: 0, y: size * .35, 'text-anchor': 'middle', 'font-size': size, fill: o.fg || '#CFE4FF', class: o.mono ? 'mono' : 'sans', 'font-weight': o.weight || 600 }, h.g, str);
+    h.w = w; return h;
+  }
+  note(x, y, str, o) {                   // didascalia: bolla scura, x,y = centro in alto
+    o = o || {};
+    const lines = str.split('\n'), size = o.size || 20;
+    const w = o.w || Math.max(...lines.map(l => l.length)) * size * .56 + 36, hh = lines.length * size * 1.3 + 22;
+    const h = this.el(x, y, o);
+    mk('rect', { x: -w / 2, y: 0, width: w, height: hh, rx: 14, fill: 'rgba(11,13,16,.92)', stroke: o.stroke || C.border, 'stroke-width': 2 }, h.g);
+    const t = mk('text', { x: 0, y: 0, 'text-anchor': 'middle', 'font-size': size, fill: o.fg || C.ink, class: 'sans' }, h.g);
+    lines.forEach((l, i) => { const s = mk('tspan', { x: 0, y: 16 + size * .85 + i * size * 1.3 }, t); s.textContent = l; });
+    h.w = w; h.h = hh; return h;
+  }
+  person(x, y, name, o) {                // omino con nome sotto (centrato in x, y = centro testa)
+    o = o || {};
+    const h = this.el(x, y, o), col = o.color || C.blue;
+    mk('circle', { cx: 0, cy: 0, r: 24, fill: col }, h.g);
+    mk('path', { d: 'M-42 62 Q-42 22 0 22 Q42 22 42 62 Z', fill: col, opacity: .85 }, h.g);
+    mk('text', { x: 0, y: 92, 'text-anchor': 'middle', 'font-size': 20, fill: C.ink, 'font-weight': 600, class: 'sans' }, h.g, name || '');
+    return h;
+  }
+  zone(x, y, w, hh, label, o) {          // area tratteggiata (nodo, namespace, cluster...)
+    o = o || {};
+    const h = this.el(x, y, o);
+    mk('rect', { x: 0, y: 0, width: w, height: hh, rx: o.r == null ? 20 : o.r, fill: o.fill || 'rgba(255,255,255,.03)', stroke: o.color || C.border, 'stroke-width': o.sw || 3, 'stroke-dasharray': o.solid ? 'none' : '14 9' }, h.g);
+    if (label) mk('text', { x: 18, y: 30, 'font-size': o.size || 20, fill: o.color || C.grey, 'font-weight': 700, class: 'sans' }, h.g, label);
+    return h;
+  }
+  box(x, y, w, hh, label, o) {           // card con etichetta e icona opzionale
+    o = o || {};
+    const h = this.el(x, y, o);
+    mk('rect', { x: 0, y: 0, width: w, height: hh, rx: 16, fill: o.fill || C.card, stroke: o.stroke || C.border, 'stroke-width': 2.5 }, h.g);
+    let tx = w / 2, anc = 'middle', avail = w - 16;
+    if (o.icon) { const isz = w < 170 ? Math.min(34, hh - 16) : 52, im = mk('image', { href: M.ICON[o.icon] || '', x: 10, y: hh / 2 - isz / 2, width: isz, height: isz, preserveAspectRatio: 'xMidYMid meet' }, h.g); tx = 10 + isz + 8; anc = 'start'; avail = w - tx - 8; }
+    const cls = o.mono ? 'mono' : 'sans', rt = o.mono ? .62 : .56;
+    const fit = (str, sz) => Math.max(10, Math.min(sz, avail / (String(str).length * rt)));
+    const size = fit(label, o.size || 20);
+    if (o.sub) { const ss = fit(o.sub, size * .8);
+                 mk('text', { x: tx, y: hh / 2 - 2, 'text-anchor': anc, 'font-size': size.toFixed(1), fill: o.fg || C.ink, 'font-weight': 700, class: cls }, h.g, label);
+                 mk('text', { x: tx, y: hh / 2 + size + 4, 'text-anchor': anc, 'font-size': ss.toFixed(1), fill: C.dim, class: 'sans' }, h.g, o.sub); }
+    else mk('text', { x: tx, y: hh / 2 + size * .35, 'text-anchor': anc, 'font-size': size.toFixed(1), fill: o.fg || C.ink, 'font-weight': 700, class: cls }, h.g, label);
+    return h;
+  }
+  pod(x, y, name, o) {
+    o = o || {};
+    const h = this.el(x, y, Object.assign({ pop: true }, o));
+    const hg = h.g, pg = o.sc ? mk('g', { transform: `scale(${o.sc})` }, hg) : hg;   // o.sc = scala del pod (animazioni compatte)
+    const rect = mk('rect', { x: -92, y: -38, width: 184, height: 76, rx: 14, fill: '#14231A', stroke: C.green, 'stroke-width': 3 }, pg);
+    // cubo (container)
+    mk('path', { d: 'M-76 -14 L-62 -22 L-48 -14 L-48 2 L-62 10 L-76 2 Z M-76 -14 L-62 -6 L-48 -14 M-62 -6 L-62 10', fill: 'none', stroke: C.blue, 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, pg);
+    mk('text', { x: 16, y: -6, 'text-anchor': 'middle', 'font-size': o.size || 15, fill: C.ink, 'font-weight': 700, class: 'mono' }, pg, name);
+    const stt = mk('text', { x: 16, y: 22, 'text-anchor': 'middle', 'font-size': 13, fill: C.green, 'font-weight': 700, class: 'sans' }, pg, 'Running');
+    const dot = mk('circle', { cx: 78, cy: -22, r: 6, fill: C.green }, pg);
+    const ST = { pending: ['Pending', C.amber, '#2A2110'], creating: ['ContainerCreating', C.blue, '#10243A'], running: ['Running', C.green, '#14231A'],
+      notready: ['Running 0/1', C.amber, '#2A2110'], terminating: ['Terminating', C.grey, '#1E2024'], crash: ['CrashLoopBackOff', C.red, '#2E1212'],
+      oom: ['OOMKilled', C.red, '#2E1212'], completed: ['Completed', C.grey, '#1E2024'], error: ['Error', C.red, '#2E1212'], init: ['Init:0/1', C.blue, '#10243A'] };
+    const states = o.st || [[0, 'running']];
+    let cur = '';
+    const base = h.dyn;
+    h.dyn = (t) => {
+      let s = states[0][1];
+      for (const [ts, ss] of states) if (t >= ts) s = ss;
+      if (s !== cur) { cur = s; const d = ST[s] || ST.running; stt.textContent = d[0]; stt.setAttribute('fill', d[1]); rect.setAttribute('stroke', d[1]); rect.setAttribute('fill', d[2]); dot.setAttribute('fill', d[1]); }
+    };
+    if (o.sub) mk('text', { x: 0, y: 62 * (o.sc || 1), 'text-anchor': 'middle', 'font-size': 15, fill: C.dim, class: 'mono' }, h.g, o.sub);
+    return h;
+  }
+  svc(x, y, name, o) {                   // Service: rombo blu con nome
+    o = o || {};
+    const h = this.el(x, y, Object.assign({ pop: true }, o));
+    mk('path', { d: 'M0 -44 L62 0 L0 44 L-62 0 Z', fill: '#10243A', stroke: C.blue, 'stroke-width': 3 }, h.g);
+    mk('text', { x: 0, y: -4, 'text-anchor': 'middle', 'font-size': 15, fill: C.ink, 'font-weight': 700, class: 'mono' }, h.g, name);
+    mk('text', { x: 0, y: 16, 'text-anchor': 'middle', 'font-size': 12, fill: C.blue, 'font-weight': 700, class: 'sans' }, h.g, o.sub || 'Service');
+    return h;
+  }
+  disk(x, y, label, o) {                 // volume / PV: cilindro
+    o = o || {};
+    const h = this.el(x, y, Object.assign({ pop: true }, o)), col = o.color || C.violet;
+    mk('path', { d: 'M-40 -30 L-40 30 A40 12 0 0 0 40 30 L40 -30', fill: '#1C1530', stroke: col, 'stroke-width': 3 }, h.g);
+    mk('ellipse', { cx: 0, cy: -30, rx: 40, ry: 12, fill: '#2A1F47', stroke: col, 'stroke-width': 3 }, h.g);
+    mk('text', { x: 0, y: 66, 'text-anchor': 'middle', 'font-size': 16, fill: C.ink, 'font-weight': 700, class: 'mono' }, h.g, label || '');
+    return h;
+  }
+  /* freccia animata: arrow(x1,y1,x2,y2,o) oppure arrow([[x,y],...],o). Si disegna a partire da o.t */
+  arrow(a, b, c, d, e) {
+    let pts, o;
+    if (Array.isArray(a)) { pts = a; o = b || {}; } else { pts = [[a, b], [c, d]]; o = e || {}; }
+    o = o || {};
+    const col = o.color || C.grey, w = o.w || 4;
+    const win = winNorm(o.t); const t0 = win ? win[0][0] : 0;
+    const h = this.el(0, 0, Object.assign({}, o, { mv: null }));
+    h.x = 0; h.y = 0;
+    let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    const last = pts[pts.length - 1], prev = pts[pts.length - 2];
+    const ang = Math.atan2(last[1] - prev[1], last[0] - prev[0]);
+    // accorcio la linea per non sovrapporre la punta
+    const hl = 6 + w * 2.6, ex = last[0] - Math.cos(ang) * hl * .6, ey = last[1] - Math.sin(ang) * hl * .6;
+    const dpts = pts.slice(0, -1).concat([[ex, ey]]);
+    const path = mk('path', { d: 'M' + dpts.map(p => p.join(' ')).join(' L'), fill: 'none', stroke: col, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, h.g);
+    const head = mk('path', { d: `M0 0 L${-hl} ${-hl * .55} L${-hl} ${hl * .55} Z`, fill: col, transform: `translate(${last[0]},${last[1]}) rotate(${ang * 180 / Math.PI})` }, h.g);
+    if (o.label) { const mx = (pts[0][0] + last[0]) / 2, my = (pts[0][1] + last[1]) / 2, ll = Math.hypot(last[0] - pts[0][0], last[1] - pts[0][1]), ls = o.lsize || 17, lf = Math.max(11, Math.min(ls, (ll - 12) / (String(o.label).length * .62))); mk('text', { x: mx, y: my - 10, 'text-anchor': 'middle', 'font-size': lf.toFixed(1), fill: o.lfill || col, 'font-weight': 700, class: 'mono', stroke: '#15181D', 'stroke-width': 5, 'paint-order': 'stroke', 'stroke-linejoin': 'round' }, h.g, o.label); }
+    if (o.dash) { path.setAttribute('stroke-dasharray', '12 9'); head.setAttribute('opacity', 1);
+      h.dyn = (t) => path.setAttribute('stroke-dashoffset', (-t * 30).toFixed(1)); }
+    else {
+      path.setAttribute('stroke-dasharray', L); const dur = Math.max(.35, L / 600);
+      h.dyn = (t) => { const p = clamp((t - t0) / dur, 0, 1); path.setAttribute('stroke-dashoffset', (L * (1 - p)).toFixed(1)); head.setAttribute('opacity', p >= .98 ? 1 : 0); };
+    }
+    return h;
+  }
+  /* pacchetto che viaggia lungo una polilinea; o.t=[a,b]; o.per = periodo (ripete finché dura la finestra) */
+  packet(pts, o) {
+    o = o || {};
+    const win = winNorm(o.t) || [[0, this.dur]]; const a = win[0][0], b = Math.min(win[0][1], this.dur);
+    const per = o.per || (b - a);
+    const h = this.el(0, 0, Object.assign({}, o, { t: win, mv: null, fade: .1 }));
+    const col = o.color || C.amber;
+    const dot = mk('circle', { r: o.r || 9, fill: col, stroke: '#0B0D10', 'stroke-width': 2 }, h.g);
+    if (o.label) mk('text', { x: 0, y: -16, 'text-anchor': 'middle', 'font-size': 15, fill: col, 'font-weight': 700, class: 'mono' }, h.g, o.label);
+    const seg = []; let L = 0;
+    for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(l); L += l; }
+    h.dyn = (t) => {
+      const u = ((t - a) / per) % 1; let d = ease(u) * L, i = 0;
+      while (i < seg.length - 1 && d > seg[i]) { d -= seg[i]; i++; }
+      const f = seg[i] ? d / seg[i] : 0, p0 = pts[i], p1 = pts[i + 1];
+      h.g.setAttribute('transform', `translate(${p0[0] + (p1[0] - p0[0]) * f},${p0[1] + (p1[1] - p0[1]) * f})`);
+    };
+    h.noTransform = true;
+    // il gruppo si posiziona da solo: evito che update() lo riporti a (0,0)
+    h.mv = null; h.x = 0; h.y = 0;
+    const origUpdate = h.dyn; h.keep = true;
+    return h;
+  }
+  /* documento YAML / file */
+  yaml(x, y, w, hh, lines, o) {
+    o = o || {};
+    const h = this.el(x, y, o);
+    mk('path', { d: `M0 0 L${w - 26} 0 L${w} 26 L${w} ${hh} L0 ${hh} Z`, fill: '#F4F1EA', stroke: '#C9C4B8', 'stroke-width': 2 }, h.g);
+    mk('path', { d: `M${w - 26} 0 L${w - 26} 26 L${w} 26 Z`, fill: '#D8D3C6' }, h.g);
+    mk('text', { x: 14, y: 26, 'font-size': 15, fill: '#7A7468', 'font-weight': 700, class: 'sans' }, h.g, o.title || 'file.yaml');
+    const size = o.size || 16, t = mk('text', { x: 14, y: 50, 'font-size': size, class: 'mono' }, h.g); t.style.whiteSpace = 'pre';
+    lines.forEach((l, i) => { const s = mk('tspan', { x: 14, dy: i ? size * 1.32 : 0, fill: '#2B2A27' }, t); s.textContent = l; });
+    return h;
+  }
+  /* terminale con comandi digitati. script = [{t, cmd, speed, out:[...], end, outDelay}] */
+  term(x, y, w, hh, script, o) {
+    o = o || {};
+    const h = this.el(x, y, o), size = o.size || 19, lh = size * 1.42;
+    mk('rect', { x: 0, y: 0, width: w, height: hh, rx: 14, fill: C.dark, stroke: C.border, 'stroke-width': 2.5 }, h.g);
+    mk('rect', { x: 0, y: 0, width: w, height: 34, rx: 14, fill: '#262A30' }, h.g);
+    mk('rect', { x: 0, y: 20, width: w, height: 14, fill: '#262A30' }, h.g);
+    [C.red, C.amber, C.green].forEach((cc, i) => mk('circle', { cx: 22 + i * 22, cy: 17, r: 6, fill: cc }, h.g));
+    mk('text', { x: w / 2, y: 23, 'text-anchor': 'middle', 'font-size': 14, fill: C.dim, class: 'mono' }, h.g, o.title || 'bash');
+    const maxRows = Math.floor((hh - 56) / lh);
+    const rows = script.map(e => {
+      const cmd = mk('text', { x: 18, y: 0, 'font-size': size, class: 'mono' }, h.g); cmd.style.whiteSpace = 'pre';
+      const pr = mk('tspan', { fill: C.green }, cmd, e.prompt || '$ '); const cm = mk('tspan', { fill: '#FFFFFF' }, cmd);
+      const cur = mk('tspan', { fill: C.amber }, cmd);
+      const outs = (e.out || []).map(s => {
+        let col = C.grey, txt = s; const m = /^!([rgabd]) /.exec(s);
+        if (m) { col = { r: '#FF7A7A', g: C.green, a: C.amber, b: C.blue, d: C.dim }[m[1]]; txt = s.slice(3); }
+        const tt = mk('text', { x: 18, y: 0, 'font-size': size, fill: col, class: 'mono' }, h.g, txt); tt.style.whiteSpace = 'pre'; return tt;
+      });
+      cmd.setAttribute('display', 'none'); outs.forEach(n => n.setAttribute('display', 'none'));
+      return { e, cmd, cm, cur, outs, speed: e.speed || 16, te: (e.t || 0) + (e.cmd || '').length / (e.speed || 16) };
+    });
+    h.dyn = (t) => {
+      const vis = rows.filter(r => t >= (r.e.t || 0) && t < (r.e.end == null ? 1e9 : r.e.end));
+      const items = [];
+      for (const r of vis) {
+        items.push({ node: r.cmd, r, type: 'cmd' });
+        const od = r.e.outDelay == null ? .45 : r.e.outDelay, os = r.e.outStep == null ? .14 : r.e.outStep;
+        r.outs.forEach((n, i) => { if (t >= r.te + od + i * os) items.push({ node: n, type: 'out' }); });
+      }
+      const skip = Math.max(0, items.length - maxRows);
+      rows.forEach(r => { r.cmd.setAttribute('display', 'none'); r.outs.forEach(n => n.setAttribute('display', 'none')); });
+      items.slice(skip).forEach((it, i) => {
+        it.node.removeAttribute('display'); it.node.setAttribute('y', 54 + size + i * lh);
+        if (it.type === 'cmd') {
+          const r = it.r, n = clamp(Math.floor((t - (r.e.t || 0)) * r.speed), 0, (r.e.cmd || '').length);
+          r.cm.textContent = (r.e.cmd || '').slice(0, n);
+          r.cur.textContent = (n < (r.e.cmd || '').length || (Math.floor(t * 2) % 2 === 0 && t < r.te + 1.2 && !r.outs.length) || (n < (r.e.cmd||'').length)) ? '▌' : (Math.floor(t * 2) % 2 === 0 && !r.outs.length ? '▌' : '');
+        }
+      });
+    };
+    return h;
+  }
+  /* punto (i): key -> M.INFO[scene.id+':'+key] */
+  info(x, y, key, o) {
+    const gk = this.def.id + ':' + key;
+    M.addInfoPoint(this.def.x + x, this.def.y + y, gk, Object.assign({ kmin: .8 }, o || {}));
+  }
+}
+M.SceneBuilder = SceneBuilder;
+
+/* ---------- registrazione ---------- */
+M.project = function (p) { M.projects[p.id] = Object.assign({ scenes: [] }, p); };
+M.ver = window.__MAPPA || null;                       // configurazione della versione (iniettata dal build); null = mappa completa
+M.allSceneIds = [];
+M.sceneOk = id => !M.ver || (M.ver.sceneChapter[id] || 0) <= M.ver.upTo;   // scena senza capitolo in manifest.json = sempre visibile
+M.scene = function (def) {
+  M.allSceneIds.push(def.id);
+  if (M.ver && M.ver.sceneChapter[def.id] == null) console.warn('Scena senza capitolo in manifest.json:', def.id);
+  M.pendingScenes.push(def);
+};
+M.info = function (key, obj) { M.INFO[key] = obj; };
+M.sceneInfo = function (sceneId, obj) { for (const k in obj) M.INFO[sceneId + ':' + k] = obj[k]; };
+
+/* ---------- punti (i) ---------- */
+M.addInfoPoint = function (x, y, key, o) {
+  o = o || {};
+  const g = mk('g', { class: 'ipt', 'data-info': key }, M.layerInfo);
+  mk('circle', { r: 30, fill: 'transparent' }, g);
+  mk('circle', { r: 17, class: 'ipt-ring', fill: 'none', stroke: o.color || '#4DA3FF', 'stroke-width': 2 }, g);
+  mk('circle', { r: 13, fill: o.color || '#4DA3FF' }, g);
+  mk('text', { x: 0, y: 6.5, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 800, fill: '#0B0D10', class: 'serif' }, g, 'i');
+  M.infoPts.push({ g, x, y, kmin: o.kmin == null ? 0 : o.kmin, kmax: o.kmax == null ? 99 : o.kmax });
+};
+
+/* testo che sta nel suo riquadro: se è troppo largo va a capo (max maxLines righe) e poi rimpicciolisce.
+   Stima della larghezza = n. caratteri * size * ratio (sans bold ≈ .6, mono ≈ .62): non dipende dal rendering. Retrocompatibile. */
+M.fitLines = function (parent, text, o) {
+  const mkT = (str, y, size) => {
+    const t = mk('text', { x: o.x, y, 'font-size': size.toFixed(1), 'font-weight': o.weight, 'text-anchor': o.anchor, fill: o.fill, class: o.cls }, parent, str);
+    return t;
+  };
+  const w = (str, size) => str.length * size * o.ratio;
+  let lines = [text], size = o.size;
+  if (w(text, size) > o.maxW && (o.maxLines || 1) > 1) {
+    const words = text.split(' '); let best = null;
+    for (let i = 1; i < words.length; i++) {
+      const a = words.slice(0, i).join(' '), b = words.slice(i).join(' '), m = Math.max(a.length, b.length);
+      if (!best || m < best.m) best = { a, b, m };
+    }
+    if (best) lines = [best.a, best.b];
+  }
+  const longest = Math.max(...lines.map(l => l.length));
+  if (longest * size * o.ratio > o.maxW) size = Math.max(14, o.maxW / (longest * o.ratio));
+  const lh = (o.lh || 1.15) * size;
+  const y0 = lines.length > 1 && o.up ? o.y - lh * .55 : o.y - (lines.length > 1 ? lh * .3 : 0);
+  lines.forEach((l, i) => mkT(l, y0 + i * lh, size));
+};
+
+/* ---------- LOD ---------- */
+M.lod = function (g, fn) { M.lods.push({ g, fn, last: -1 }); };
+M.applyLod = function () {
+  const k = M.view.k;
+  for (const l of M.lods) {
+    const o = l.fn(k);
+    if (Math.abs(o - l.last) > .01) { l.last = o; if (o <= .01) l.g.setAttribute('display', 'none'); else { l.g.removeAttribute('display'); l.g.style.opacity = o; } }
+  }
+  for (const p of M.infoPts) {
+    const vis = k >= p.kmin && k <= p.kmax && inView(p.x, p.y);
+    const s = 1 / k;
+    if (vis) { p.g.removeAttribute('display'); p.g.setAttribute('transform', `translate(${p.x},${p.y}) scale(${s})`); } else p.g.setAttribute('display', 'none');
+  }
+};
+function inView(x, y) {
+  const v = M.view, sx = x * v.k + v.x, sy = y * v.k + v.y;
+  return sx > -40 && sy > -40 && sx < M.sw + 40 && sy < M.sh + 40;
+}
+
+/* ---------- costruzione del mondo ---------- */
+M.buildScenes = function () {
+  // le scene di un progetto si dispongono dall'alto a sinistra anche quando alcune sono nascoste in questa versione
+  const perProj = {};
+  for (const d of M.pendingScenes) if (d.slot != null && M.sceneOk(d.id)) (perProj[d.project] = perProj[d.project] || []).push(d);
+  for (const id in perProj) perProj[id].sort((a, b) => a.slot - b.slot).forEach((d, i) => { d.slot = i; });
+  for (const def of M.pendingScenes) {
+    if (!M.sceneOk(def.id)) continue;                  // scena di un capitolo successivo: non compare in questa versione
+    const P = M.projects[def.project] || { scenes: [], color: C.blue, x: 0, y: 0 };
+    if (def.x == null) {
+      const slot = def.slot || 0, col = slot % 2, row = Math.floor(slot / 2);
+      def.x = P.x + 40 + col * (M.SCENE_W + 40); def.y = P.y + 190 + row * (M.SCENE_H + 40);
+    }
+    def.color = def.color || P.color;
+    const root = mk('g', { class: 'scene', 'data-scene': def.id, transform: `translate(${def.x},${def.y})` }, M.layerScenes);
+    mk('rect', { x: 0, y: 0, width: M.SCENE_W, height: M.SCENE_H, rx: 26, fill: '#13161B', stroke: def.color, 'stroke-width': 4 }, root);
+    const content = mk('g', null, root);
+    const tg = mk('g', { class: 'clk', 'data-fly': 's:' + def.id }, content);   // clic sul titolo = zoom su questa scena
+    mk('rect', { x: 0, y: 0, width: M.SCENE_W - 80, height: def.sub ? 100 : 72, fill: 'transparent' }, tg);
+    M.fitLines(tg, def.title, { x: 28, y: 52, size: 34, weight: 800, fill: C.ink, cls: 'sans', ratio: .6, maxW: M.SCENE_W - 112, maxLines: 1 });
+    if (def.sub) M.fitLines(tg, def.sub, { x: 28, y: 84, size: 21, fill: def.color, cls: 'mono', ratio: .62, maxW: M.SCENE_W - 112, maxLines: 1 });
+    /*SCHEMI-BEG*/
+    if (window.__SCHEMI && window.__SCHEMI[def.id]) { const s = window.__SCHEMI[def.id][0], w = 250;
+      const a = mk('g', { class: 'clk schemalink', 'data-sl': s[0], transform: `translate(${M.SCENE_W - 90 - w},8)` }, content);
+      mk('rect', { x: 0, y: 0, width: w, height: 26, rx: 13, fill: '#0B1220', stroke: def.color, 'stroke-width': 2 }, a);
+      mk('text', { x: w / 2, y: 18, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: C.ink, class: 'sans' }, a, '▶ Schema animato'); }
+    /*SCHEMI-END*/
+    const S = new SceneBuilder(def, mk('g', null, content));
+    def.S = S; def.root = root; def.content = content;
+    // barra di avanzamento dell'animazione (in basso)
+    mk('rect', { x: 28, y: M.SCENE_H - 12, width: M.SCENE_W - 56, height: 5, rx: 2.5, fill: '#262A30' }, content);
+    def.bar = mk('rect', { x: 28, y: M.SCENE_H - 12, width: 0, height: 5, rx: 2.5, fill: def.color, opacity: .9 }, content);
+    try { def.build(S); } catch (e) { console.error('Scena ' + def.id, e); mk('text', { x: 40, y: 200, fill: '#f66', 'font-size': 24 }, content, 'ERRORE: ' + e.message); }
+    // titolo gigante per la vista lontana
+    const far = mk('g', { class: 'clk', 'data-fly': 's:' + def.id }, root);
+    mk('rect', { x: 0, y: 0, width: M.SCENE_W, height: M.SCENE_H, rx: 26, fill: '#13161B', opacity: .93 }, far);
+    M.fitLines(far, def.title, { x: M.SCENE_W / 2, y: M.SCENE_H / 2 - 10, anchor: 'middle', size: 66, weight: 800, fill: C.ink, cls: 'sans', ratio: .6, maxW: M.SCENE_W - 70, maxLines: 2, lh: 1.12, up: !!def.sub });
+    if (def.sub) M.fitLines(far, def.sub, { x: M.SCENE_W / 2, y: M.SCENE_H / 2 + (def.title.length > 20 ? 96 : 60), anchor: 'middle', size: 40, fill: def.color, cls: 'mono', ratio: .62, maxW: M.SCENE_W - 70, maxLines: 1 });
+    M.lod(far, k => 1 - smooth(k, .16, .30));
+    M.lod(content, k => smooth(k, .10, .22) * 0 + 1);
+    M.scenes.push(def); M.sceneById[def.id] = def; if (P.scenes) P.scenes.push(def);
+    M.addInfoPoint(def.x + M.SCENE_W - 34, def.y + 34, def.id + ':_main', { kmin: .38, color: def.color });
+  }
+  M.pendingScenes = [];
+};
+
+/* ---------- vista, pan/zoom ---------- */
+M.setView = function (k, x, y) {
+  const v = M.view; v.k = k; v.x = x; v.y = y;
+  M.worldG.setAttribute('transform', `translate(${x.toFixed(2)},${y.toFixed(2)}) scale(${k.toFixed(5)})`);
+  M.viewDirty = true;
+};
+M.fitView = function () {
+  const k = Math.min(M.sw / M.W, M.shv() / M.H) * .97;
+  return { k, x: (M.sw - M.W * k) / 2, y: M.INSET + (M.shv() - M.H * k) / 2 };
+};
+M.zoomAt = function (px, py, f) {
+  const v = M.view, kmin = M.fit.k * .6, kmax = 9;
+  const nk = clamp(v.k * f, kmin, kmax), r = nk / v.k;
+  M.setView(nk, px - (px - v.x) * r, py - (py - v.y) * r);
+};
+M.flyTo = function (r, o) {       // r = {x,y,w,h} in coordinate mondo
+  o = o || {};
+  const pad = o.pad || .9, kk = Math.min(M.sw / r.w, M.shv() / r.h) * pad;
+  const k1 = clamp(kk, M.fit.k * .6, 9), cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+  const v = M.view, c0x = (M.sw / 2 - v.x) / v.k, c0y = (M.cys() - v.y) / v.k;
+  if (o.instant) { M.setView(k1, M.sw / 2 - cx * k1, M.cys() - cy * k1); return; }
+  const dist = Math.hypot(cx - c0x, cy - c0y) * Math.min(v.k, k1), dk = Math.abs(Math.log(k1 / v.k));
+  const dur = clamp(.7 + dist / 1800 + dk * .35, .8, 2.4) * 1000;
+  M.anim = { t0: performance.now(), dur, k0: v.k, k1, c0x, c0y, cx, cy, done: o.done };
+};
+M.flyScene = function (id, o) { const s = M.sceneById[id]; if (s) M.flyTo({ x: s.x - 20, y: s.y - 20, w: M.SCENE_W + 40, h: M.SCENE_H + 40 }, o); };
+M.flyProject = function (id, o) { const p = M.projects[id]; if (p) M.flyTo({ x: p.x - 20, y: p.y - 20, w: p.w + 40, h: p.h + 40 }, o); };
+M.flyHome = function (o) { const f = M.fitView(); M.flyTo({ x: 0, y: 0, w: M.W, h: M.H }, Object.assign({ pad: .97 }, o)); };
+
+M.stepAnim = function (now) {
+  const a = M.anim; if (!a) return;
+  const u = clamp((now - a.t0) / a.dur, 0, 1), e = ease(u);
+  const k = Math.exp(Math.log(a.k0) + (Math.log(a.k1) - Math.log(a.k0)) * e);
+  const cx = a.c0x + (a.cx - a.c0x) * e, cy = a.c0y + (a.cy - a.c0y) * e;
+  M.setView(k, M.sw / 2 - cx * k, M.cys() - cy * k);
+  if (u >= 1) { M.anim = null; if (a.done) a.done(); }
+};
+
+/* ---------- versioni: elimina le spiegazioni di scene e progetti non presenti ---------- */
+M.pruneInfo = function () {
+  if (!M.ver) return;
+  const hidden = new Set(M.allSceneIds.filter(id => !M.sceneOk(id)));
+  const linkOk = new Set((M.links || []).map(l => 'link:' + l.id));
+  for (const k of Object.keys(M.INFO)) {
+    const a = k.split(':')[0];
+    if ((hidden.has(a)) || (a === 'proj' && !M.projects[k.slice(5)]) || (a === 'link' && !linkOk.has(k))) { delete M.INFO[k]; delete M.animFor[k]; }
+  }
+  for (const k of Object.keys(M.animFor)) if (hidden.has(k.split(':')[0])) delete M.animFor[k];
+};
+
+/* ---------- pannello informazioni ---------- */
+M.ANIM = {}; M.animFor = {};
+M.mountAnim = function (anim, key) {
+  const wrap = document.createElement('div'); wrap.className = 'pawrap';
+  const sv = mk('svg', { viewBox: `0 0 ${anim.w} ${anim.h}`, class: 'pa' }); wrap.appendChild(sv);
+  const bar = document.createElement('div'); bar.className = 'pbar'; const fill = document.createElement('i'); bar.appendChild(fill); wrap.appendChild(bar);
+  const S = new SceneBuilder({ id: 'pa:' + key, x: 0, y: 0, dur: anim.dur }, mk('g', null, sv));
+  try { anim.build(S); } catch (err) { console.error('anim ' + key, err); }
+  wrap._pa = { S, t0: performance.now(), fill, sv, w: anim.w, h: anim.h, fitted: false }; return wrap;
+};
+M.fitPA = function (pa) {                                // allarga il viewBox se qualcosa esce dall'area (resta quello originale se tutto è dentro)
+  pa.fitted = true;
+  try {
+    pa.S.update(Math.max(0, pa.S.dur - 1));
+    const b = pa.sv.firstChild.getBBox(), m = 8;
+    const x0 = Math.min(0, Math.floor(b.x - m)), y0 = Math.min(0, Math.floor(b.y - m));
+    const x1 = Math.max(pa.w, Math.ceil(b.x + b.width + m)), y1 = Math.max(pa.h, Math.ceil(b.y + b.height + m));
+    if (x0 < 0 || y0 < 0 || x1 > pa.w || y1 > pa.h) pa.sv.setAttribute('viewBox', `${x0} ${y0} ${x1 - x0} ${y1 - y0}`);
+  } catch (e) { /* getBBox non disponibile: resta il viewBox originale */ }
+};
+M.stepPA = function (pa, now) {                           // aggiorna animazione e barra di avanzamento
+  if (!pa.fitted) M.fitPA(pa);
+  const t = M.freeze != null ? M.freeze : ((now - pa.t0) / 1000) % pa.S.dur;
+  pa.S.update(t); pa.fill.style.width = (100 * Math.min(1, t / pa.S.dur)).toFixed(1) + '%';
+};
+M.openInfo = function (key) {
+  const d = M.INFO[key]; if (!d) { console.warn('info mancante', key); return; }
+  const an = d.anim || (M.animFor && M.animFor[key]) || null;
+  const p = document.getElementById('info');
+  p.querySelector('.tag').textContent = d.tag || '';
+  p.querySelector('.tag').style.background = d.color || '#4DA3FF';
+  p.querySelector('h2').textContent = d.title;
+  let html = d.html || '';
+  if (d.cmd) html += '<pre>' + d.cmd.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</pre>';
+  if (d.ref) html += '<p class="ref">Nel corso: ' + d.ref + '</p>';
+  if (d.extra) html += d.extra;
+  if (M.videoHtml) html += M.videoHtml(key);                  // video riassuntivi (core/videos.js, opzionale)
+  const body = p.querySelector('.body'); body.innerHTML = html; M.panelAnim = null;
+  if (an) { const sv = M.mountAnim(an, key); body.insertBefore(sv, body.firstChild); M.panelAnim = sv._pa; }
+  p.classList.toggle('wide', !!an);
+  p.classList.add('open'); document.getElementById('info-sc').scrollTop = 0;
+  M.openKey = key;
+};
+M.closeInfo = function () { document.getElementById('info').classList.remove('open'); M.openKey = null; M.panelAnim = null; if (M.clearApp) M.clearApp(); };
+
+/* ---------- loop di animazione ---------- */
+M.activeScenes = function () {
+  const v = M.view, out = [];
+  if (v.k < .12) return out;
+  for (const s of M.scenes) {
+    const sx = s.x * v.k + v.x, sy = s.y * v.k + v.y, ex = sx + M.SCENE_W * v.k, ey = sy + M.SCENE_H * v.k;
+    if (ex > -50 && ey > -50 && sx < M.sw + 50 && sy < M.sh + 50) out.push(s);
+  }
+  return out;
+};
+M.frame = function (now) {
+  requestAnimationFrame(M.frame);
+  M.stepAnim(now);
+  if (M.viewDirty) { M.applyLod(); M.viewDirty = false; M.updateHud(); }
+  M.tick = (M.tick || 0) + 1;
+  if (M.hoverAnim) M.stepPA(M.hoverAnim, now);
+  if (M.panelAnim && M.openKey) M.stepPA(M.panelAnim, now);
+  const act = M.activeScenes();
+  const skip = act.length > 8 && (M.tick & 1);
+  if (!skip) {
+    for (const s of act) {
+      const t = M.freeze != null ? M.freeze : ((now / 1000 + (s.phase || 0)) % s.S.dur);
+      s.S.update(t);
+      if (s.bar) s.bar.setAttribute('width', ((M.SCENE_W - 56) * Math.min(1, t / s.S.dur)).toFixed(1));
+    }
+    if (M.infraTick) M.infraTick(now / 1000);
+  }
+};
+
+/* ---------- avvio ---------- */
+M.init = function () {
+  const svg = M.svg = document.getElementById('map');
+  M.sw = svg.clientWidth; M.sh = svg.clientHeight;
+  const defs = mk('defs', null, svg);
+  M.worldG = mk('g', { id: 'world' }, svg);
+  M.layerBack = mk('g', null, M.worldG); M.layerScenes = mk('g', null, M.worldG);
+  M.layerFront = mk('g', null, M.worldG); M.layerInfo = mk('g', null, M.worldG);
+  M.defs = defs;
+  M.fit = M.fitView();
+  if (M.buildWorld) M.buildWorld();
+  M.buildScenes();
+  M.scenes.forEach((s, i) => { s.phase = 0; });
+  M.setView(M.fit.k, M.fit.x, M.fit.y);
+  M.pruneInfo();
+  M.bindInput(); M.buildUI(); if (M.buildSearch) M.buildSearch(); if (M.bindPanel) M.bindPanel(); if (M.bindVideos) M.bindVideos();
+  M.applyLod(); requestAnimationFrame(M.frame);
+  const q = new URLSearchParams(location.hash.slice(1));
+  if (q.get('t') != null) M.freeze = parseFloat(q.get('t'));
+  if (q.get('s')) M.flyScene(q.get('s'), { instant: true, pad: parseFloat(q.get('pad') || .95) });
+  else if (q.get('p')) M.flyProject(q.get('p'), { instant: true });
+  else if (q.get('z')) { const z = q.get('z').split(','); M.setView(parseFloat(z[0]), parseFloat(z[1]), parseFloat(z[2])); }
+  if (q.get('i')) M.openInfo(q.get('i'));
+  M.viewDirty = true;
+};
+window.addEventListener('resize', () => { if (!M.svg) return; M.sw = M.svg.clientWidth; M.sh = M.svg.clientHeight; M.fit = M.fitView(); M.viewDirty = true; });
+
+/* Input (mouse/touch/tastiera), HUD, indice, tour, minimappa */
+'use strict';
+(function () {
+  const C = M.C, mk = M.mk, clamp = M.clamp;
+
+  M.showHover = function (key, e) {
+    const hc = document.getElementById('hc'), an = M.ANIM[key]; if (!an) return;
+    if (M.hoverKey !== key) {
+      hc.innerHTML = '<div class="ht"><small>Passa il mouse · clic per la spiegazione</small>' + an.title + '</div>';
+      const sv = M.mountAnim(an, 'hover:' + key); hc.appendChild(sv); M.hoverAnim = sv._pa; M.hoverKey = key;
+    }
+    hc.style.display = 'block';
+    const w = hc.offsetWidth, h = hc.offsetHeight;
+    hc.style.left = Math.max(8, Math.min(e.clientX + 24, innerWidth - w - 8)) + 'px';
+    hc.style.top = Math.max(8, Math.min(e.clientY - 40, innerHeight - h - 8)) + 'px';
+  };
+  M.hideHover = function () { if (!M.hoverKey) return; document.getElementById('hc').style.display = 'none'; M.hoverAnim = null; M.hoverKey = null; };
+  M.bindInput = function () {
+    const svg = M.svg, ptrs = new Map();
+    let downT = null, moved = 0, startT = 0, pinch0 = null;
+    svg.addEventListener('wheel', e => {
+      e.preventDefault(); M.anim = null; M.stopTour && M.stopTour();
+      const f = Math.exp(-e.deltaY * (e.ctrlKey ? .012 : (e.deltaMode === 1 ? .05 : .0017)));
+      const r = svg.getBoundingClientRect(); M.zoomAt(e.clientX - r.left, e.clientY - r.top, f);
+    }, { passive: false });
+    svg.addEventListener('pointerdown', e => {
+      downT = e.target; svg.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      M.anim = null; M.stopTour && M.stopTour(); moved = 0; startT = performance.now();
+      if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = { d: Math.hypot(a.x - b.x, a.y - b.y), k: M.view.k }; }
+      svg.classList.add('grab');
+    });
+    svg.addEventListener('pointermove', e => {
+      const p = ptrs.get(e.pointerId); if (!p) return;
+      const dx = e.clientX - p.x, dy = e.clientY - p.y; moved += Math.abs(dx) + Math.abs(dy);
+      p.x = e.clientX; p.y = e.clientY;
+      if (ptrs.size === 1) { M.setView(M.view.k, M.view.x + dx, M.view.y + dy); }
+      else if (ptrs.size === 2 && pinch0) {
+        const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y), r = svg.getBoundingClientRect();
+        const cx = (a.x + b.x) / 2 - r.left, cy = (a.y + b.y) / 2 - r.top;
+        M.zoomAt(cx, cy, (pinch0.k * d / pinch0.d) / M.view.k);
+        M.setView(M.view.k, M.view.x + dx / 2, M.view.y + dy / 2);
+      }
+    });
+    const up = e => {
+      const had = ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = null;
+      if (!ptrs.size) svg.classList.remove('grab');
+      if (had && moved < 6 && performance.now() - startT < 500) {
+        const t = downT && downT.closest && downT.closest('[data-info]');
+        const fl = downT && downT.closest && downT.closest('[data-fly]');
+        if (fl && !t) { M.stopTour && M.stopTour(); const v = fl.getAttribute('data-fly'); if (v[0] === 'p') M.flyProject(v.slice(2)); else if (v[0] === 's') M.flyScene(v.slice(2)); else { const [x, y, w, h] = v.slice(2).split(',').map(Number); M.flyTo({ x: x - 20, y: y - 20, w: w + 40, h: h + 40 }); } return; }
+        if (t) { M.openInfo(t.getAttribute('data-info')); return; }
+        const pd = downT && downT.closest && downT.closest('[data-pod]');
+        if (pd && M.selectPod) { M.selectPod(pd.getAttribute('data-pod')); return; }
+        const vl = downT && downT.closest && downT.closest('[data-sel]');
+        if (vl && !t && M.selectExtra) { M.selectExtra(vl.getAttribute('data-sel')); return; }
+        if (!t && !pd && !vl && M.selApp) { M.clearApp(); M.closeInfo(); }
+      }
+    };
+    svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+    svg.addEventListener('dblclick', e => {
+      const s = e.target.closest && e.target.closest('[data-scene]'), p = e.target.closest && e.target.closest('[data-project]');
+      if (s && M.view.k < 1.6) M.flyScene(s.getAttribute('data-scene'));
+      else if (p && M.view.k < .9) M.flyProject(p.getAttribute('data-project'));
+      else if (M.view.k > 1.6) M.flyHome();
+      else M.zoomAt(e.clientX - svg.getBoundingClientRect().left, e.clientY - svg.getBoundingClientRect().top, 2);
+    });
+    // tooltip al passaggio del mouse sui punti (i) e sui pod
+    const tip = document.getElementById('tip');
+    const tipFor = t => {
+      if (!t || !t.closest) return null;
+      const an = t.closest('[data-anim]'); if (an) return { anim: an.getAttribute('data-anim') };
+      const i = t.closest('[data-info]'); if (i) { const d = M.INFO[i.getAttribute('data-info')]; return d ? { tag: d.tag, title: d.title } : null; }
+      const p = t.closest('[data-pod]'); if (p && M.APPS) { const [ap, nm] = p.getAttribute('data-pod').split(':'); const app = M.APPS.find(x => x.id === ap); return { tag: 'Pod · clic per vedere l\'applicazione', title: nm + ' (' + (app ? app.name : ap) + ')' }; }
+      const vv = t.closest('[data-sel]'); if (vv) return { tag: vv.getAttribute('data-tag') || '', title: vv.getAttribute('data-tt') || '' };
+      return null;
+    };
+    svg.addEventListener('pointermove', e => {
+      if (e.buttons || e.pointerType === 'touch') { tip.style.display = 'none'; M.hideHover(); return; }
+      const d = tipFor(e.target);
+      if (!d) { tip.style.display = 'none'; M.hideHover(); return; }
+      if (d.anim) { tip.style.display = 'none'; M.showHover(d.anim, e); return; }
+      M.hideHover();
+      tip.innerHTML = (d.tag ? '<small>' + d.tag + '</small>' : '') + d.title;
+      tip.style.display = 'block';
+      const w = tip.offsetWidth, h = tip.offsetHeight;
+      tip.style.left = Math.min(e.clientX + 16, innerWidth - w - 8) + 'px';
+      tip.style.top = (e.clientY + 22 + h > innerHeight ? e.clientY - h - 14 : e.clientY + 22) + 'px';
+    });
+    svg.addEventListener('pointerleave', () => { tip.style.display = 'none'; M.hideHover(); });
+    window.addEventListener('keydown', e => {
+      if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;     // si sta scrivendo (ricerca): niente scorciatoie della mappa
+      if (e.key === 'Escape') { if (M.openKey) M.closeInfo(); else if (M.touring) M.stopTour(); else M.flyHome(); return; }
+      const st = 90; M.anim = null;
+      if (e.key === 'ArrowLeft') M.setView(M.view.k, M.view.x + st, M.view.y);
+      else if (e.key === 'ArrowRight') M.setView(M.view.k, M.view.x - st, M.view.y);
+      else if (e.key === 'ArrowUp') M.setView(M.view.k, M.view.x, M.view.y + st);
+      else if (e.key === 'ArrowDown') M.setView(M.view.k, M.view.x, M.view.y - st);
+      else if (e.key === '+' || e.key === '=') M.zoomAt(M.sw / 2, M.cys(), 1.3);
+      else if (e.key === '-') M.zoomAt(M.sw / 2, M.cys(), 1 / 1.3);
+      else if (e.key === '0' || e.key === 'Home') M.flyHome();
+    });
+  };
+
+  /* ---- HUD: livello e briciole di pane ---- */
+  M.updateHud = function () {
+    const v = M.view, cx = (M.sw / 2 - v.x) / v.k, cy = (M.cys() - v.y) / v.k;
+    let crumb = [M.CFG.root];
+    for (const id in M.projects) {
+      const p = M.projects[id];
+      if (cx >= p.x && cx <= p.x + p.w && cy >= p.y && cy <= p.y + p.h && v.k > .3) {
+        crumb.push(p.name);
+        for (const s of p.scenes) if (cx >= s.x && cx <= s.x + M.SCENE_W && cy >= s.y && cy <= s.y + M.SCENE_H && v.k > .55) crumb.push(s.title);
+      }
+    }
+    const lvl = v.k < .45 ? M.CFG.levels[0] : v.k < 1 ? M.CFG.levels[1] : M.CFG.levels[2];
+    const el = document.getElementById('crumb'); if (el) el.innerHTML = crumb.map((c, i) => `<span class="${i === crumb.length - 1 ? 'cur' : ''}">${c}</span>`).join(' › ');
+    const lv = document.getElementById('lvl'); if (lv) lv.textContent = lvl + ' · ×' + (v.k / M.fit.k).toFixed(1);
+    if (M.mmView) {
+      const s = M.mmScale;
+      M.mmView.setAttribute('x', (-v.x / v.k) * s); M.mmView.setAttribute('y', (-v.y / v.k) * s);
+      M.mmView.setAttribute('width', M.sw / v.k * s); M.mmView.setAttribute('height', M.sh / v.k * s);
+    }
+  };
+
+  /* ---- Tour guidato ---- */
+  M.tourStops = function () {
+    const stops = [{ home: true, ms: 4500, title: M.CFG.homeTitle }];
+    for (const id in M.projects) {
+      const p = M.projects[id]; stops.push({ project: id, ms: 3200, title: p.name });
+      for (const s of p.scenes) stops.push({ scene: s.id, ms: 9000, title: s.title });
+    }
+    stops.push({ home: true, ms: 3000, title: 'Fine' });
+    return stops;
+  };
+  M.startTour = function () {
+    M.touring = true; document.body.classList.add('touring'); M.closeInfo();
+    const stops = M.tourStops(); let i = 0;
+    const go = () => {
+      if (!M.touring) return;
+      if (i >= stops.length) { M.stopTour(); return; }
+      const s = stops[i++];
+      const done = () => { M.tourTimer = setTimeout(go, s.ms); };
+      document.getElementById('tourlabel').textContent = s.title;
+      if (s.home) M.flyHome({ done }); else if (s.project) M.flyProject(s.project, { done }); else M.flyScene(s.scene, { done });
+    };
+    go();
+  };
+  M.stopTour = function () { if (!M.touring) return; M.touring = false; clearTimeout(M.tourTimer); document.body.classList.remove('touring'); };
+
+  /* ---- pannello laterale: si allarga e si restringe trascinando il bordo sinistro ---- */
+  const PANEL_MIN = 340, PANEL_KEY = 'mappa.infow';
+  M.bindPanel = function () {
+    const p = document.getElementById('info'), grip = document.getElementById('info-grip');
+    const maxW = () => Math.max(PANEL_MIN, Math.min(1200, innerWidth - 120));
+    const setW = w => { if (w == null) p.style.removeProperty('--infow'); else p.style.setProperty('--infow', Math.round(clamp(w, PANEL_MIN, maxW())) + 'px'); };
+    try { const w = parseFloat(localStorage.getItem(PANEL_KEY)); if (w) setW(w); } catch (e) {}
+    const pw = parseFloat(new URLSearchParams(location.hash.slice(1)).get('pw')); if (pw) setW(pw);   // #pw=larghezza: per le prove
+    let drag = false;
+    grip.addEventListener('pointerdown', e => { drag = true; grip.setPointerCapture(e.pointerId); document.body.classList.add('resizing'); e.preventDefault(); });
+    grip.addEventListener('pointermove', e => { if (drag) setW(innerWidth - e.clientX); });
+    const end = e => { if (!drag) return; drag = false; document.body.classList.remove('resizing');
+      try { const w = parseFloat(p.style.getPropertyValue('--infow')); if (w) localStorage.setItem(PANEL_KEY, w); } catch (er) {} };
+    grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
+    grip.addEventListener('dblclick', () => { setW(null); try { localStorage.removeItem(PANEL_KEY); } catch (e) {} });
+    window.addEventListener('resize', () => { const w = parseFloat(p.style.getPropertyValue('--infow')); if (w) setW(w); });
+  };
+
+  /* ---- UI ---- */
+  M.buildUI = function () {
+    const $ = id => document.getElementById(id);
+    $('b-home').onclick = () => { M.stopTour(); M.flyHome(); };
+    $('b-lnk').onclick = () => { M.linksOff = !M.linksOff; if (M.layerLinks) M.layerLinks.style.display = M.linksOff ? 'none' : ''; $('b-lnk').style.opacity = M.linksOff ? .5 : 1; };
+    $('b-in').onclick = () => { M.stopTour(); M.anim = null; M.zoomAt(M.sw / 2, M.cys(), 1.5); };
+    $('b-out').onclick = () => { M.stopTour(); M.anim = null; M.zoomAt(M.sw / 2, M.cys(), 1 / 1.5); };
+    $('b-tour').onclick = () => { if (M.touring) M.stopTour(); else M.startTour(); };
+    $('b-idx').onclick = () => $('index').classList.toggle('open');
+    $('x-idx').onclick = () => $('index').classList.remove('open');
+    $('x-info').onclick = () => M.closeInfo();
+    // intestazione dal corso
+    $('brand').textContent = M.CFG.brand; $('subtitle').textContent = ' · ' + M.CFG.subtitle;
+    document.documentElement.style.setProperty('--red', M.CFG.accent); document.title = M.CFG.docTitle;
+    // versione: etichetta e collegamenti alle altre versioni
+    if (M.ver) {
+      $('ver').textContent = ' · ' + M.ver.title;
+      $('vers').innerHTML = M.ver.all.map(v => `<a href="${v.file}" class="${v.id === M.ver.id ? 'cur' : ''}" title="${v.name}">${v.short}</a>`).join('');
+      document.title = M.CFG.docTitle + ' · ' + M.ver.title;
+    }
+    // indice
+    const ul = $('idx-list'); ul.innerHTML = '';
+    for (const id in M.projects) {
+      const p = M.projects[id];
+      const h = document.createElement('div'); h.className = 'idx-p'; h.style.borderColor = p.color;
+      h.innerHTML = `<b style="color:${p.color}">${p.name}</b><small>${p.tagline || ''}</small>`;
+      h.onclick = () => { M.stopTour(); M.flyProject(id); if (innerWidth < 800) $('index').classList.remove('open'); };
+      ul.appendChild(h);
+      for (const s of p.scenes) {
+        const a = document.createElement('div'); a.className = 'idx-s'; a.textContent = s.title;
+        a.onclick = () => { M.stopTour(); M.flyScene(s.id); if (innerWidth < 800) $('index').classList.remove('open'); };
+        ul.appendChild(a);
+      }
+    }
+    // minimappa
+    const mm = $('mm'), s = M.mmScale = Math.min(300 / M.W, 175 / M.H);
+    mm.setAttribute('viewBox', `0 0 ${M.W * s} ${M.H * s}`); mm.setAttribute('width', M.W * s); mm.setAttribute('height', M.H * s);
+    mk('rect', { x: 0, y: 0, width: M.W * s, height: M.H * s, fill: '#0D0F12' }, mm);
+    for (const id in M.projects) { const p = M.projects[id]; mk('rect', { x: p.x * s, y: p.y * s, width: p.w * s, height: p.h * s, fill: p.color, opacity: .55, rx: 2 }, mm); }
+    if (M.minimapExtra) M.minimapExtra(mm, s);
+    else if (M.CL && M.WK) { mk('rect', { x: M.CL.x * s, y: M.CL.y * s, width: M.CL.w * s, height: M.CL.h * s, fill: 'none', stroke: C.red, 'stroke-width': 1, 'stroke-dasharray': '3 2' }, mm); mk('rect', { x: M.WK.x * s, y: M.WK.y * s, width: M.WK.w * s, height: M.WK.h * s, fill: C.blue, opacity: .55, rx: 2 }, mm); }
+    M.mmView = mk('rect', { fill: 'none', stroke: '#fff', 'stroke-width': 1.5 }, mm);
+    mm.onclick = e => {
+      const r = mm.getBoundingClientRect(), wx = (e.clientX - r.left) / s * (M.W * s / r.width), wy = (e.clientY - r.top) / s * (M.H * s / r.height);
+      M.stopTour(); const v = M.view; M.flyTo({ x: wx - M.sw / v.k / 2, y: wy - M.sh / v.k / 2, w: M.sw / v.k, h: M.sh / v.k }, { pad: 1 });
+    };
+    M.updateHud();
+  };
+})();
+
+/* Ricerca: titoli e testi delle spiegazioni, scene, progetti e pod di esempio.
+   Ctrl+F (o Ctrl+K, oppure «/») sposta il cursore nella barra di ricerca; frecce + Invio per scegliere. */
+'use strict';
+(function () {
+  const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const strip = h => String(h || '').replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim();
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  /* porta la vista sull'elemento a cui si riferisce una spiegazione e apre il pannello */
+  M.goInfo = function (key) {
+    M.stopTour && M.stopTour();
+    const a = key.split(':')[0];
+    if (M.sceneById[a]) M.flyScene(a);
+    else if (a === 'proj') M.flyProject(key.slice(5));
+    else if (M.infoTarget && M.infoTarget(key)) M.flyTo(M.infoTarget(key));       // il corso dice dove sta il componente (rettangolo del mondo)
+    else if (a === 'link') { const l = (M.links || []).find(x => 'link:' + x.id === key); if (l && M.projects[l.proj]) M.flyProject(l.proj); else M.flyHome(); }
+    else M.flyHome();
+    M.openInfo(key);
+  };
+
+  /* evidenzia le parole cercate (le posizioni coincidono tra testo e testo normalizzato) */
+  function highlight(text, toks) {
+    const n = norm(text), ranges = [];
+    for (const t of toks) { let i = n.indexOf(t); while (i >= 0) { ranges.push([i, i + t.length]); i = n.indexOf(t, i + t.length); } }
+    ranges.sort((a, b) => a[0] - b[0]);
+    const merged = []; for (const r of ranges) { const l = merged[merged.length - 1]; if (l && r[0] <= l[1]) l[1] = Math.max(l[1], r[1]); else merged.push(r.slice()); }
+    let out = '', p = 0;
+    for (const [a, b] of merged) { out += esc(text.slice(p, a)) + '<mark>' + esc(text.slice(a, b)) + '</mark>'; p = b; }
+    return out + esc(text.slice(p));
+  }
+  function snippet(text, ntext, toks) {
+    let pos = -1; for (const t of toks) { const i = ntext.indexOf(t); if (i >= 0 && (pos < 0 || i < pos)) pos = i; }
+    if (pos < 0) return esc(text.slice(0, 120)) + (text.length > 120 ? '…' : '');
+    const a = Math.max(0, pos - 40), b = Math.min(text.length, pos + 110);
+    return (a > 0 ? '…' : '') + highlight(text.slice(a, b), toks) + (b < text.length ? '…' : '');
+  }
+
+  M.buildSearch = function () {
+    const inp = document.getElementById('q'), res = document.getElementById('qres'), box = document.getElementById('srch');
+    let idx = null, shown = [], sel = -1;
+    const build = () => {
+      idx = [];
+      const add = (type, color, title, text, go, boost) => idx.push({ type, color: color || '#4DA3FF', title, text, nt: norm(title), nx: norm(text), go, boost: boost || 0 });
+      for (const id in M.projects) { const p = M.projects[id]; if (p.hidden) continue; add('Progetto', p.color, p.name, p.tagline || '', () => { M.stopTour && M.stopTour(); M.flyProject(id); }, 2); }
+      for (const s of M.scenes) add('Scena', s.color, s.title, s.sub || '', () => { M.stopTour && M.stopTour(); M.flyScene(s.id); }, 2);
+      for (const k in M.INFO) { const d = M.INFO[k]; add(d.tag || 'Spiegazione', d.color, d.title, strip(d.html) + (d.cmd ? ' ' + d.cmd : ''), () => M.goInfo(k)); }
+      if (M.searchExtra) M.searchExtra(add);                                         // voci di ricerca specifiche del corso
+      for (const p of (M.workerPods || [])) { if (!M.selectPod) break; const app = (M.APPS || []).find(a => a.id === p.app); add('Pod di esempio', p.color, p.name, 'applicazione ' + (app ? app.name : p.app), () => { M.stopTour && M.stopTour(); M.flyTo(M.WK); M.selectPod(p.app + ':' + p.name); }); }
+    };
+    const find = q => {
+      const toks = norm(q).split(/\s+/).filter(Boolean); if (!toks.length) return { toks, hits: [] };
+      const hits = [];
+      for (const it of idx) {
+        let sc = it.boost, ok = true;
+        for (const t of toks) { const inT = it.nt.includes(t), inX = it.nx.includes(t); if (!inT && !inX) { ok = false; break; } sc += inT ? (it.nt.startsWith(t) ? 6 : 4) : 1; }
+        if (ok) hits.push([sc, it]);
+      }
+      hits.sort((a, b) => b[0] - a[0]);
+      return { toks, hits: hits.slice(0, 20).map(h => h[1]) };
+    };
+    const close = () => { res.classList.remove('open'); sel = -1; };
+    const mark = () => { [...res.children].forEach((c, i) => c.classList.toggle('sel', i === sel)); const c = res.children[sel]; if (c && c.scrollIntoView) c.scrollIntoView({ block: 'nearest' }); };
+    const render = () => {
+      if (!idx) build();
+      const q = inp.value.trim(); if (!q) { close(); return; }
+      const { toks, hits } = find(q); shown = hits; sel = hits.length ? 0 : -1;
+      res.innerHTML = hits.length ? hits.map((h, i) => `<div class="qr" data-i="${i}"><div class="qt"><span class="qb" style="background:${h.color}">${esc(h.type)}</span>${highlight(h.title, toks)}</div>${h.text ? `<div class="qs">${snippet(h.text, h.nx, toks)}</div>` : ''}</div>`).join('')
+        : '<div class="qnone">Nessun risultato per «' + esc(q) + '»</div>';
+      res.classList.add('open'); mark();
+    };
+    const pick = i => { const h = shown[i]; if (!h) return; h.go(); close(); if (innerWidth < 1000) inp.blur(); };
+    inp.addEventListener('input', render);
+    inp.addEventListener('focus', () => { if (inp.value.trim()) render(); });
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (shown.length) { sel = (sel + 1) % shown.length; mark(); } }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); if (shown.length) { sel = (sel - 1 + shown.length) % shown.length; mark(); } }
+      else if (e.key === 'Enter') { e.preventDefault(); pick(sel < 0 ? 0 : sel); }
+      else if (e.key === 'Escape') { e.preventDefault(); if (res.classList.contains('open')) close(); else { inp.value = ''; inp.blur(); } }
+    });
+    res.addEventListener('pointerdown', e => { const r = e.target.closest('.qr'); if (r) { e.preventDefault(); pick(+r.dataset.i); } });
+    document.addEventListener('pointerdown', e => { if (!box.contains(e.target)) close(); });
+    const hq = new URLSearchParams(location.hash.slice(1)).get('q'); if (hq) { inp.value = hq; render(); }   // #q=testo: apre la ricerca già compilata
+    // scorciatoie: Ctrl+F / Ctrl+K / «/»  (Ctrl+F del browser non vede il testo dentro la mappa SVG)
+    window.addEventListener('keydown', e => {
+      const typing = e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+      if (((e.ctrlKey || e.metaKey) && (e.key === 'f' || e.key === 'F' || e.key === 'k' || e.key === 'K')) || (!typing && e.key === '/')) {
+        e.preventDefault(); inp.focus(); inp.select();
+      }
+    }, true);
+  };
+})();
+
+/* AD183 · mondo: un percorso per capitolo, due colonne, dall'alto in basso */
+'use strict';
+(function () {
+  const C = M.C, mk = M.mk;
+  Object.assign(M.CFG, {
+    brand: 'Java EE', subtitle: 'la mappa del corso · AD183', docTitle: 'AD183 · Sviluppare applicazioni in Java EE',
+    root: 'Il corso', levels: ['Livello 1 · il corso', 'Livello 2 · i capitoli', 'Livello 3 · le scene'], homeTitle: 'La panoramica', accent: '#EE0000',
+  });
+  const W = n => n * M.SCENE_W + (n + 1) * 40, PH = 190 + M.SCENE_H + 40, Y0 = 420, DY = PH + 70;
+  const XR = 100 + W(5) + 100;
+  M.W = XR + W(4) + 100; M.H = Y0 + 5 * DY;
+  M.links = []; M.RECT = {};
+  [['c1', 'enterprise e Java EE', 'capitolo 1', C.blue, 5], ['c2', 'application server', 'capitolo 2', C.green, 3],
+   ['c3', 'Enterprise JavaBeans', 'capitolo 3', C.amber, 4], ['c4', 'persistenza', 'capitolo 4', C.red, 4], ['c5', 'relazioni tra entity', 'capitolo 5', C.violet || C.blue, 2],
+   ['c6', 'web service REST', 'capitolo 6', C.blue, 3], ['c7', 'injection e scope', 'capitolo 7', C.green, 2], ['c8', 'messaggistica JMS', 'capitolo 8', C.amber, 4], ['c9', 'sicurezza', 'capitolo 9', C.red, 3]]
+    .forEach(([id, name, tagline, color, n], i) => M.project({ id, name, tagline, color, x: i < 5 ? 100 : XR, y: Y0 + (i < 5 ? i : i - 5) * DY, w: W(n), h: PH }));
+
+  M.buildWorld = function () {
+    const B = M.layerBack;
+    mk('rect', { x: -4000, y: -4000, width: M.W + 8000, height: M.H + 8000, fill: C.bg }, B);
+    mk('image', { href: M.ICON['red-hat-logo'] || '', x: 100, y: 80, width: 230, height: 230, preserveAspectRatio: 'xMidYMid meet' }, B);
+    mk('text', { x: 370, y: 200, 'font-size': 130, 'font-weight': 800, fill: C.ink, class: 'sans' }, B, 'Applicazioni in Java EE');
+    mk('text', { x: 376, y: 280, 'font-size': 56, fill: C.dim, class: 'sans' }, B, 'AD183 · zoom per entrare nelle scene, clic sulla (i) per approfondire');
+    for (const id in M.projects) {
+      const p = M.projects[id];
+      mk('rect', { x: p.x, y: p.y, width: p.w, height: p.h, rx: 44, fill: p.color, opacity: .09 }, B);
+      mk('rect', { x: p.x, y: p.y, width: p.w, height: p.h, rx: 44, fill: 'none', stroke: p.color, 'stroke-width': 6 }, B);
+      const g = mk('g', { class: 'clk', 'data-fly': 'p:' + id }, B);
+      mk('text', { x: p.x + 44, y: p.y + 105, 'font-size': 90, 'font-weight': 800, fill: p.color, class: 'sans' }, g, p.name);
+      mk('text', { x: p.x + 46, y: p.y + 160, 'font-size': 40, fill: C.dim, class: 'mono' }, g, p.tagline);
+    }
+  };
+})();
+
+/* Kit comune per le animazioni (scene e pannelli): M.kit = K
+   K.step   didascalia numerata in basso
+   K.comp   componente del corso (tabella K.defs, la riempie il corso: vedi mappa_<corso>/kit/*.js)
+   K.flow   freccia + pacchetto che la percorre
+   K.cmd    comando in un terminale con output (scorciatoia di S.term) */
+(function () {
+  const C = M.C;
+  const K = M.kit = { defs: {} };
+  /* didascalia numerata in basso: step(S, W, H, n, 'testo', a, b, 'info'|'ok'|'warn'|'err'|'vio') */
+  K.step = function (S, W, H, n, text, a, b, kind) {
+    const col = { info: ['#10243A', '#CFE4FF'], ok: ['#14231A', '#B7EFB7'], warn: ['#2A2110', '#FFD58A'], err: ['#2E1212', '#FFB3B3'], vio: ['#2A1D4A', '#D9C6FF'] }[kind || 'info'];
+    return S.chip(W / 2, H + 16, n + ' · ' + text, { size: 16, fill: col[0], fg: col[1], t: [a, b] });
+  };
+  /* componente: K.defs[kind] = [etichetta, icona|null, colore bordo]; (x,y) = angolo in alto a sinistra, larghezza 170 di default, altezza 52 */
+  K.comp = function (S, kind, x, y, o) {
+    o = o || {};
+    const D = K.defs[kind] || [kind, null, C.grey];
+    const w = o.w || 170;
+    return S.box(x, y, w, o.h || 52, D[0], Object.assign({ size: o.size || 16, icon: D[1] || undefined, stroke: D[2], fill: D[2] === C.blue ? '#10243A' : D[2] === C.red ? '#241519' : C.card, mono: true }, o.opt || {}));
+  };
+  /* freccia + pacchetto che la percorre: flow(S, [[x,y],...], a, b, color, 'etichetta') */
+  K.flow = function (S, pts, a, b, color, label) {
+    S.arrow(pts, { color: color || C.amber, t: [a, b], label: label, lsize: 14 });
+    return S.packet(pts, { t: [a + .4, b - .2], per: Math.max(.8, (b - a) * .55), color: color || C.amber });
+  };
+})();
+
+/* AD183 · primitive delle scene. Tutto si muove una volta sola: la durata è lunghissima, ogni finestra è esplicita. */
+'use strict';
+(function () {
+  const C = M.C;
+  const U = M.U = {};
+  const ONCE = 1e5;
+  const FILL = { blue: '#10243A', green: '#14231A', amber: '#2A2110', red: '#2E1212', grey: '#1E2126' };
+  U.col = k => C[k] || k;
+  U.t = (a, b) => [a, b == null ? 1e9 : b];
+  /* codice: hl = [[da, a, riga]] barra sulla riga in esecuzione */
+  U.code = function (S, x, y, w, lines, o) {
+    o = o || {};
+    const size = o.size || 19, lh = size * 1.5, h = lines.length * lh + 20;
+    S.rect(x, y, w, h, { fill: '#0B0D10', stroke: C.border, r: 12 });
+    (o.hl || []).forEach(([a, b, i]) => S.rect(x + 6, y + 10 + i * lh, w - 12, lh, { fill: '#4A3A12', r: 6, t: U.t(a, b) }));
+    lines.forEach((l, i) => S.text(x + 18, y + 10 + i * lh + size * 1.05, l, { mono: true, size, t: o.t }));
+    return h;
+  };
+  U.tx = (S, x, y, str, a, o) => S.text(x, y, str, Object.assign({ anchor: 'middle', size: 18, t: U.t(a || 0) }, o || {}));
+  /* gettone: valore che si vede; o.mv = [[t,x,y],...] per spostarlo una volta */
+  U.tok = (S, x, y, str, col, a, o) => S.chip(x, y, str, Object.assign({ mono: true, size: 19, fill: FILL[col] || FILL.grey, stroke: U.col(col), fg: '#F1F4F8', t: U.t(a || 0) }, o || {}));
+  U.say = (S, W, y, str, col, a) => S.chip(W / 2, y, str, { size: 18, fill: FILL[col] || FILL.blue, fg: '#F1F4F8', stroke: U.col(col), t: U.t(a) });
+  U.cell = (S, x, y, w, str, col, a, o) => {
+    S.rect(x, y, w, (o && o.h) || 44, Object.assign({ fill: FILL[col] || FILL.grey, stroke: U.col(col), r: 8, t: U.t(a || 0) }, o || {}));
+    if (str !== '') U.tx(S, x + w / 2, y + 29, str, a, Object.assign({ mono: true, size: 19 }, o && o.t ? { t: o.t } : {}));
+  };
+  U.arrow = (S, pts, a, col, label) => S.arrow(pts, { color: U.col(col || 'grey'), t: U.t(a), label, lsize: 15 });
+  /* pacchetto: un solo tragitto, poi sparisce */
+  U.go = (S, pts, a, col, d) => S.packet(pts, { t: [a, a + (d || 1.2)], per: (d || 1.2) * 1.001, color: U.col(col || 'amber') });
+  U.scene = (id, project, slot, title, sub, build) => M.scene({ id, project, slot: 0, x: M.projects[project].x + 40 + slot * (M.SCENE_W + 40), y: M.projects[project].y + 190, dur: ONCE, title, sub, build });
+  U.panel = (id, title, build) => { M.animFor[id + ':_main'] = { title, w: 640, h: 380, dur: ONCE, build };
+    const d = M.INFO[id + ':_main']; d.html = '<p><b>Nella figura:</b> ' + title + '</p>' + d.html; };
+  U.info = (id, title, html, cap) => M.sceneInfo(id, { _main: { tag: 'Scena', title, html, ref: 'Capitolo ' + cap } });
+  /* la scena riparte da capo solo quando torna in vista; i punti (i) restano fermi */
+  const seen = new Set();
+  M.infraTick = function (now) {
+    const act = new Set(M.view.k >= .3 ? M.activeScenes() : []);
+    for (const s of act) if (!seen.has(s)) { seen.add(s); s.phase = -now; }
+    for (const s of seen) if (!act.has(s)) seen.delete(s);
+  };
+  const st = document.createElement('style'); st.textContent = '.ipt-ring{animation:none;opacity:0}.pbar,#b-lnk{display:none}'; document.head.appendChild(st);
+})();
+/* aiuti AD183: il testo si adatta alla larghezza */
+(function () {
+  const C = M.C, U = M.U;
+  const fit = (str, w, max, r) => Math.min(max, w / (Math.max(1, String(str).length) * (r || .6)));
+  /* riquadro con testo centrato; o.sub = seconda riga; o.h */
+  U.bx = (S, x, y, w, str, col, a, o) => {
+    o = o || {}; const h = o.h || (o.sub ? 62 : 46), t = o.t || U.t(a || 0);
+    S.rect(x, y, w, h, { fill: { blue: '#10243A', green: '#14231A', amber: '#2A2110', red: '#2E1212' }[col] || '#1E2126', stroke: U.col(col || 'grey'), r: 10, t });
+    const s = fit(str, w - 14, o.size || 19);
+    U.tx(S, x + w / 2, y + (o.sub ? 26 : h / 2 + s * .35), str, 0, { mono: true, size: s, t });
+    if (o.sub) U.tx(S, x + w / 2, y + 49, o.sub, 0, { size: fit(o.sub, w - 14, 15, .56), fill: C.dim, t });
+  };
+  U.ar = (S, x1, y1, x2, y2, a, col) => U.arrow(S, [[x1, y1], [x2, y2]], a, col);
+  U.say = (S, W, y, str, col, a) => S.chip(W / 2, y, str, { size: fit(str, W - 60, 18, .56), fill: '#1E2126', fg: '#F1F4F8', stroke: U.col(col), t: U.t(a) });
+  const code = U.code;
+  U.code = (S, x, y, w, lines, o) => code(S, x, y, w, lines, Object.assign({}, o, { size: fit('x'.repeat(Math.max(...lines.map(l => l.length))), w - 34, (o && o.size) || 19, .61) }));
+  U.db = (S, x, y, label, a) => S.disk(x, y, label, { color: C.blue, t: U.t(a || 0) });
+  U.who = (S, x, y, name, a, col) => S.person(x, y, name, { color: U.col(col || 'blue'), t: U.t(a || 0) });
+})();
+
+/* AD183 · scene sulla mappa (880x540), capitoli 1-4 */
+'use strict';
+(function () {
+  const U = M.U, B = U.bx, A = U.ar, G = U.go, T = U.tx;
+  const sc = (n, title, sub, build) => { const c = +String(n)[0], slot = { 11: 0, 13: 1, 15: 2, 17: 3, 19: 4 }[n]; U.scene('s' + n, 'c' + c, slot != null ? slot : (+String(n)[1] - 1) / 2, title, 'cap. ' + c + ' · ' + sub, build); };
+
+  sc(11, 'Un ordine, tanti utenti', 'applicazioni enterprise', S => {
+    [130, 250, 370].forEach((y, i) => { U.who(S, 90, y, '', .3 + i * .3); A(S, 145, y + 20, 325, 275, 1.5 + i * .3); G(S, [[145, y + 20], [325, 275]], 2 + i * .3, 'amber'); });
+    B(S, 330, 245, 200, 'applicazione', 'blue', 0, { h: 60 });
+    A(S, 535, 260, 635, 185, 3.5, 'green'); B(S, 640, 150, 210, 'database', 'green', 3.8);
+    A(S, 535, 290, 635, 370, 4.5, 'amber'); B(S, 640, 345, 210, 'coda ordini', 'amber', 4.8, { sub: 'asincrona' });
+    T(S, 745, 230, 'risposta attesa: sincrona', 4, { size: 16 });
+    U.say(S, 880, 490, 'molti utenti e sistemi insieme: si scala e si resiste ai guasti', 'green', 6);
+  });
+  sc(13, 'Java EE sopra Java SE', 'API e application server', S => {
+    B(S, 190, 390, 500, 'JVM + classi Java SE', 'grey', .3, { h: 56 });
+    B(S, 190, 300, 500, 'API Java EE', 'blue', 2, { h: 56, sub: 'transazioni, sicurezza, concorrenza' });
+    B(S, 190, 210, 500, 'application server', 'green', 3.8, { h: 56, sub: 'le fornisce a runtime' });
+    B(S, 290, 125, 300, 'la tua logica di business', 'amber', 5.5, { h: 56 });
+    U.say(S, 880, 490, 'a te resta solo la logica', 'green', 7);
+  });
+  sc(15, 'JSR e TCK', 'Java Community Process', S => {
+    [['proposta', 'una JSR', 1], ['voto', 'Executive Committee', 2], ['scrittura', 'Expert Group', 3], ['standard', 'voto finale', 4]].forEach(([n, s, a], i) => { B(S, 30 + i * 215, 150, 175, n, 'blue', a, { sub: s }); if (i) A(S, 30 + i * 215 - 38, 181, 30 + i * 215 - 4, 181, a - .2); });
+    B(S, 330, 285, 220, 'TCK', 'amber', 5, { sub: 'suite di test' });
+    B(S, 60, 410, 250, 'server A', 'green', 6, { sub: 'passa tutti i test' }); A(S, 328, 325, 200, 405, 6, 'green');
+    B(S, 570, 410, 250, 'server B', 'red', 7.5, { sub: 'fallisce un test' }); A(S, 552, 325, 690, 405, 7.5, 'red');
+    T(S, 185, 505, 'compatibile Java EE 7', 6.8); T(S, 695, 505, 'non compatibile', 8.2);
+  });
+  sc(17, 'Quattro livelli', 'architettura multi-tier', S => {
+    const xs = [30, 250, 470, 690];
+    [['browser', 'client tier', 'grey'], ['web tier', 'markup', 'blue'], ['business tier', 'logica', 'green'], ['dati', 'database', 'amber']].forEach(([n, s, c], i) => B(S, xs[i], 200, 160, n, c, .2 + i * .3, { sub: s }));
+    G(S, [[110, 185], [330, 185]], 1.8, 'amber'); G(S, [[330, 185], [550, 185]], 2.9, 'amber'); G(S, [[550, 185], [770, 185]], 4, 'amber');
+    G(S, [[770, 280], [110, 280]], 5.2, 'green', 2);
+    B(S, 250, 335, 160, 'web tier 2', 'blue', 7.5); B(S, 250, 390, 160, 'web tier 3', 'blue', 8.2);
+    T(S, 330, 160, 'troppi utenti', 6.5, { fill: U.col('red') });
+    U.say(S, 880, 490, 'si aggiungono server solo al tier che serve', 'green', 9);
+  });
+  sc(19, 'Maven e gli scope', 'cosa entra nel WAR', S => {
+    B(S, 30, 140, 200, 'pom.xml', 'blue', .2);
+    B(S, 650, 140, 200, 'repository', 'grey', .2); A(S, 645, 163, 240, 163, 1, 'green');
+    S.rect(540, 240, 310, 220, { fill: '#10243A', stroke: U.col('blue'), r: 12 }); T(S, 695, 270, 'hello.war', 0, { mono: true });
+    [['compile', 2, true], ['runtime', 3, true], ['test', 4.5, false], ['provided', 6, false]].forEach(([n, a, ok], i) => {
+      const y = 260 + i * 56;
+      U.tok(S, 130, y, n, ok ? 'green' : 'red', a, ok ? { mv: [[a, 130, y], [a + 1, 695, 300 + i * 56]] } : {});
+      if (!ok) T(S, 330, y + 6, n === 'test' ? 'resta fuori' : 'la dà il server', a + .5, { size: 17 });
+    });
+    U.say(S, 880, 495, 'compile è lo scope di default', 'grey', 8);
+  });
+
+  sc(21, 'Moduli isolati', 'application server', S => {
+    S.zone(30, 130, 820, 340, 'EAP (WildFly)', {});
+    B(S, 90, 180, 280, 'applicazione A', 'blue', .3); B(S, 510, 180, 280, 'applicazione B', 'green', .3);
+    B(S, 90, 320, 280, 'libreria v1', 'blue', 2.5, { sub: 'il suo classloader' }); B(S, 510, 320, 280, 'libreria v2', 'green', 3.5, { sub: 'il suo classloader' });
+    A(S, 230, 230, 230, 315, 2, 'blue'); A(S, 650, 230, 650, 315, 3, 'green');
+    B(S, 90, 410, 700, 'core piccolo: carica i moduli che servono', 'grey', 5);
+    U.say(S, 880, 500, 'ciascuna vede solo la versione che usa', 'green', 6.5);
+  });
+  sc(23, 'Chiedere per nome', 'risorse e JNDI', S => {
+    U.code(S, 30, 130, 420, ['@Resource(lookup =', ' "java:jboss/datasources/ExampleDS")', 'DataSource ds;'], {});
+    B(S, 520, 140, 330, 'JNDI', 'amber', 1, { sub: 'nome → risorsa' });
+    A(S, 455, 170, 515, 170, 1.5, 'amber');
+    U.db(S, 600, 340, 'DB vecchio', 2); S.arrow([[610, 208], [600, 290]], { color: U.col('green'), t: [2.8, 6] });
+    G(S, [[600, 290], [600, 215], [300, 240]], 3.5, 'green', 1.6);
+    T(S, 250, 280, 'il database trasloca', 6);
+    U.db(S, 790, 340, 'DB nuovo', 6.3); A(S, 770, 208, 790, 290, 7, 'amber');
+    U.say(S, 880, 480, 'si cambia il binding sul server, il codice resta uguale', 'green', 8);
+  });
+  sc(25, 'Dal terminale al browser', 'pacchettizzare e distribuire', S => {
+    U.code(S, 30, 130, 820, ['$ mvn clean package wildfly:deploy'], {});
+    B(S, 50, 230, 200, 'sorgenti', 'grey', .5); A(S, 255, 253, 325, 253, 1.5); B(S, 330, 230, 200, 'hello.war', 'blue', 2);
+    A(S, 535, 253, 625, 253, 3); G(S, [[535, 253], [625, 253]], 3, 'amber'); B(S, 630, 230, 220, 'EAP acceso', 'green', 3.5);
+    B(S, 630, 350, 220, '/hello-web', 'amber', 5, { sub: 'context root' }); A(S, 740, 280, 740, 345, 4.8, 'amber');
+    U.who(S, 120, 350, 'browser', 6); A(S, 175, 380, 625, 380, 6.5, 'blue'); G(S, [[175, 380], [625, 380]], 7, 'blue');
+    U.say(S, 880, 495, 'mvn wildfly:undeploy toglie anche il context root', 'grey', 8.5);
+  });
+
+  sc(31, 'Stateless, stateful, singleton', 'EJB', S => {
+    [['@Stateless', 30, 'blue'], ['@Stateful', 320, 'green'], ['@Singleton', 610, 'amber']].forEach(([n, x, c], i) => B(S, x, 130, 240, n, c, .2 + i * .2));
+    U.who(S, 100, 410, 'Anna', 1); U.who(S, 210, 410, 'Bruno', 1);
+    B(S, 40, 215, 100, 'bean', 'blue', 1); B(S, 160, 215, 100, 'bean', 'blue', 1);
+    G(S, [[100, 380], [90, 265]], 2, 'blue'); G(S, [[210, 380], [210, 265]], 2, 'blue'); T(S, 150, 310, 'dal pool', 3, { size: 17 });
+    U.who(S, 390, 410, 'Anna', 4); U.who(S, 500, 410, 'Bruno', 4);
+    B(S, 325, 215, 110, 'di Anna', 'green', 4.3); B(S, 445, 215, 110, 'di Bruno', 'green', 4.3);
+    A(S, 390, 380, 385, 265, 4.8, 'green'); A(S, 500, 380, 500, 265, 4.8, 'green');
+    U.who(S, 680, 410, 'Anna', 6); U.who(S, 790, 410, 'Bruno', 6);
+    B(S, 665, 215, 140, 'uno solo', 'amber', 6.3); A(S, 680, 380, 710, 265, 6.8, 'amber'); A(S, 790, 380, 760, 265, 6.8, 'amber');
+  });
+  sc(33, 'Locale o remoto', 'chiamare un EJB', S => {
+    S.zone(30, 130, 520, 340, 'JVM del server', {});
+    B(S, 60, 190, 180, 'web client', 'blue', .3); B(S, 340, 190, 180, 'EJB', 'green', .3);
+    A(S, 245, 213, 335, 213, 1.5, 'blue'); T(S, 290, 195, '@EJB', 1.8, { size: 17, mono: true }); G(S, [[245, 213], [335, 213]], 2, 'blue');
+    B(S, 340, 340, 180, '@Remote', 'amber', 4, { sub: 'interfaccia' }); A(S, 430, 337, 430, 242, 4.5, 'amber');
+    B(S, 640, 348, 210, 'client esterno', 'grey', 3);
+    A(S, 635, 371, 525, 371, 6, 'amber'); G(S, [[635, 371], [525, 371]], 6.5, 'amber');
+    T(S, 745, 430, 'lookup JNDI', 5.5, { mono: true, size: 17 });
+    U.say(S, 880, 500, 'da fuori il bean si vede solo con l\'interfaccia remota', 'green', 8);
+  });
+  sc(35, 'Il ciclo di vita', 'stateful: tre stati', S => {
+    B(S, 30, 250, 220, 'non esiste', 'grey', .2, { h: 60 });
+    B(S, 330, 250, 220, 'Ready', 'green', .2, { h: 60 });
+    B(S, 630, 250, 220, 'passivato', 'amber', .2, { h: 60, sub: 'su disco' });
+    U.tok(S, 140, 190, 'bean', 'blue', 1, { mv: [[2, 140, 190], [3, 440, 190], [5, 440, 190], [6, 740, 190], [7.5, 740, 190], [8.5, 440, 190]] });
+    A(S, 255, 265, 325, 265, 1.8, 'green'); T(S, 290, 340, 'lookup o @EJB', 2.2, { size: 17 });
+    A(S, 555, 265, 625, 265, 4.8, 'amber'); T(S, 590, 340, 'passivazione', 5.2, { size: 17 });
+    A(S, 625, 298, 555, 298, 7.3, 'green'); T(S, 590, 370, 'nuova chiamata', 7.6, { size: 17 });
+    U.say(S, 880, 470, 'finché nessuno lo chiede non occupa memoria', 'grey', 9);
+  });
+  sc(37, 'Tutto o niente', 'transazioni', S => {
+    T(S, 440, 140, 'transazione del metodo EJB', .2, { size: 20 });
+    [['salva ordine', 1], ['crea acquisto', 2.5], ['aggiorna magazzino', 4]].forEach(([n, a], i) => {
+      const x = 30 + i * 290, ko = i === 2;
+      B(S, x, 180, 240, n, 'blue', .2);
+      U.tok(S, x + 120, 270, ko ? 'fallisce' : 'riuscita', ko ? 'red' : 'green', a, ko ? {} : { t: [a, 6] });
+      if (!ko) U.tok(S, x + 120, 270, 'annullata', 'amber', 6 + i * .3);
+    });
+    A(S, 730, 320, 150, 320, 5.3, 'red'); T(S, 440, 355, 'rollback', 5.6, { mono: true, size: 22 });
+    U.say(S, 880, 430, 'se tutto va bene: commit, e le modifiche restano tutte', 'green', 8);
+  });
+
+  sc(41, 'Oggetti e tabelle', 'JPA e ORM', S => {
+    U.code(S, 30, 150, 300, ['@Entity', 'class Item {', '  @Id Long id;', '  String name;', '}'], {});
+    B(S, 370, 210, 140, 'ORM', 'amber', 1.5, { h: 60, sub: 'Hibernate' });
+    T(S, 700, 160, 'tabella Item', 0, { mono: true });
+    [['id', 'name'], ['1', 'libro']].forEach((r, i) => { B(S, 560, 185 + i * 50, 80, r[0], i ? 'green' : 'grey', i ? 5 : 0); B(S, 645, 185 + i * 50, 180, r[1], i ? 'green' : 'grey', i ? 5 : 0); });
+    A(S, 335, 240, 365, 240, 2); A(S, 515, 240, 555, 240, 2.5); G(S, [[180, 340], [180, 360], [440, 360], [440, 280]], 3, 'green'); G(S, [[515, 258], [555, 258]], 4.3, 'green', .7);
+    U.say(S, 880, 450, 'la classe è la tabella, ogni istanza una riga', 'green', 6.5);
+  });
+  sc(43, 'I quattro stati', 'persistere i dati', S => {
+    [['New', 'grey'], ['Managed', 'green'], ['Detached', 'amber'], ['Removed', 'red']].forEach(([n, c], i) => B(S, 30 + i * 215, 250, 175, n, c, .2, { h: 56 }));
+    U.tok(S, 117, 190, 'Item', 'blue', .8, { mv: [[2, 117, 190], [3, 332, 190], [5.5, 332, 190], [6.5, 547, 190], [8, 547, 190], [9, 332, 190]] });
+    T(S, 225, 340, 'persist()', 2, { mono: true, size: 17 }); A(S, 208, 278, 241, 278, 2);
+    T(S, 440, 340, 'fine transazione', 5.5, { size: 17 }); A(S, 423, 278, 456, 278, 5.5, 'amber');
+    T(S, 440, 385, 'merge() riporta in Managed', 8, { mono: true, size: 17 });
+    T(S, 440, 415, 'remove() porta in Removed', 9.5, { mono: true, size: 17 });
+    U.db(S, 140, 420, '', 3.3);
+    U.say(S, 880, 505, 'solo da Managed le modifiche arrivano in tabella', 'green', 10.5);
+  });
+  sc(45, 'La regola una volta sola', 'Bean Validation', S => {
+    U.code(S, 190, 130, 500, ['@NotNull', '@Size(min = 2, max = 40)', 'private String name;'], { hl: [[1, 1e9, 1]] });
+    B(S, 110, 300, 160, 'web', 'blue', .3); B(S, 360, 300, 160, 'business', 'blue', .3); B(S, 610, 300, 160, 'persistenza', 'blue', .3);
+    A(S, 300, 235, 200, 295, 1.5, 'green'); A(S, 440, 235, 440, 295, 1.8, 'green'); A(S, 580, 235, 690, 295, 2.1, 'green');
+    U.tok(S, 190, 400, 'name = "A"', 'red', 3.5); U.tok(S, 440, 400, 'ConstraintViolation', 'red', 5);
+    A(S, 270, 400, 315, 400, 4.5, 'red');
+    U.say(S, 880, 480, 'il dato sbagliato si ferma alla porta', 'green', 6.5);
+  });
+  sc(47, 'JPQL e i parametri', 'le query', S => {
+    U.code(S, 40, 130, 800, ['q = em.createQuery(', '  "select e from Employee e where e.salary > :sal");', 'q.setParameter("sal", 2000);'], {});
+    [['Ada', '2500', true], ['Bob', '1500', false], ['Eva', '3000', true]].forEach(([n, s, ok], i) => {
+      const y = 280 + i * 55; B(S, 80, y, 130, n, 'grey', .3); B(S, 215, y, 110, s, 'grey', .3);
+      if (ok) { A(S, 330, y + 23, 560, y + 23, 2.5 + i * .5, 'green'); B(S, 565, y, 220, n + ' ' + s, 'green', 3.3 + i * .5); }
+    });
+    U.say(S, 880, 480, 'si interrogano le entity: il provider traduce in SQL', 'green', 6);
+  });
+})();
+
+/* AD183 · scene sulla mappa, capitoli 5-9, con le spiegazioni di tutte le scene */
+'use strict';
+(function () {
+  const U = M.U, B = U.bx, A = U.ar, G = U.go, T = U.tx;
+  const sc = (n, title, sub, build) => { const c = +String(n)[0]; U.scene('s' + n, 'c' + c, (+String(n)[1] - 1) / 2, title, 'cap. ' + c + ' · ' + sub, build); };
+
+  sc(51, 'La foreign key', 'relazioni', S => {
+    T(S, 200, 145, 'Customer', 0, { mono: true }); T(S, 660, 145, 'Order', 0, { mono: true });
+    B(S, 70, 170, 80, '7', 'blue', .2); B(S, 155, 170, 180, 'Anna', 'blue', .2);
+    B(S, 715, 170, 90, '101', 'grey', .2); B(S, 520, 170, 190, 'custID = 7', 'amber', 1.5);
+    B(S, 715, 225, 90, '102', 'grey', .2); B(S, 520, 225, 190, 'custID = 7', 'amber', 2);
+    A(S, 515, 193, 340, 193, 3, 'amber');
+    U.code(S, 250, 320, 380, ['class Order {', '  Customer customer;', '}'], { hl: [[4.5, 1e9, 1]] });
+    U.say(S, 880, 480, 'l\'ordine conserva solo l\'ID: il nome sta in un posto solo', 'green', 6);
+  });
+  sc(53, 'La join-table', 'many to many', S => {
+    B(S, 40, 180, 190, 'Ada (1)', 'blue', .2); B(S, 40, 320, 190, 'Bob (2)', 'blue', .2);
+    B(S, 650, 180, 190, 'Java (10)', 'green', .2); B(S, 650, 320, 190, 'SQL (20)', 'green', .2);
+    T(S, 440, 145, 'StudentXClass', 1, { mono: true });
+    [[1, 10, 203, 203], [1, 20, 203, 343], [2, 10, 343, 203]].forEach(([s, c, ya, yb], i) => {
+      const y = 180 + i * 70, a = 1.5 + i * 1.6;
+      B(S, 355, y, 80, String(s), 'blue', a); B(S, 445, y, 80, String(c), 'green', a);
+      A(S, 235, ya, 350, y + 23, a + .4, 'blue'); A(S, 645, yb, 530, y + 23, a + .8, 'green');
+    });
+    U.say(S, 880, 450, 'ogni riga è una coppia di ID', 'amber', 7);
+  });
+
+  sc(61, 'Un solo service layer', 'web service', S => {
+    B(S, 340, 270, 200, 'API REST', 'amber', 1, { h: 60 }); B(S, 640, 270, 200, 'logica + dati', 'green', .2, { h: 60 });
+    A(S, 545, 300, 635, 300, 1.5, 'green');
+    [['pagine web', 150], ['app mobile', 270], ['altri sistemi', 390]].forEach(([n, y], i) => { B(S, 40, y + 5, 190, n, 'blue', 2 + i); A(S, 235, y + 28, 335, 300, 2.4 + i, 'blue'); G(S, [[235, y + 28], [335, 300]], 2.8 + i, 'blue'); });
+    U.say(S, 880, 490, 'gli stessi endpoint per tutti, debolmente accoppiati', 'green', 6.5);
+  });
+  sc(63, 'Come nasce l\'URI', 'REST con JAX-RS', S => {
+    U.code(S, 40, 130, 500, ['@ApplicationPath("/api")', '@Path("hello")', '@Path("{id}")', '@GET'], { hl: [[1, 2.5, 0], [2.5, 4, 1], [4, 5.5, 2], [5.5, 1e9, 3]] });
+    U.tok(S, 250, 350, '/api', 'blue', 1.2); U.tok(S, 390, 350, '/hello', 'green', 2.7); U.tok(S, 520, 350, '/7', 'amber', 4.2);
+    U.tok(S, 120, 350, 'GET', 'red', 5.7);
+    T(S, 720, 190, 'stesso path,', 6.5); T(S, 720, 218, 'metodo diverso:', 6.5);
+    ['GET legge', 'POST crea', 'PUT aggiorna', 'DELETE rimuove'].forEach((s, i) => B(S, 620, 240 + i * 55, 210, s, i ? 'grey' : 'green', 7 + i * .5));
+    U.say(S, 880, 495, '{id} è la parte che sceglie il client', 'amber', 9);
+  });
+  sc(65, 'Client e Response', 'consumare un servizio', S => {
+    U.code(S, 40, 130, 800, ['Client c = ClientBuilder.newClient();', 'Response r = c.target(url).request().get();', 'String s = r.readEntity(String.class);'], { hl: [[.5, 2, 0], [2, 6, 1], [6, 1e9, 2]] });
+    B(S, 60, 300, 190, 'client Java', 'blue', .3, { h: 60 }); B(S, 630, 300, 190, 'servizio REST', 'green', .3, { h: 60 });
+    A(S, 255, 315, 625, 315, 2, 'blue'); G(S, [[255, 315], [625, 315]], 2.3, 'blue'); T(S, 440, 300, 'GET', 2, { mono: true, size: 17 });
+    A(S, 625, 350, 255, 350, 4, 'green'); G(S, [[625, 350], [255, 350]], 4.3, 'green'); T(S, 440, 375, '200 + JSON', 4.3, { mono: true, size: 17 });
+    B(S, 80, 420, 220, '400 403 404 405 409', 'amber', 7, { sub: 'errore nella richiesta' }); B(S, 580, 420, 220, '500', 'red', 8, { sub: 'errore del server' });
+    U.say(S, 880, 505, 'alla fine close()', 'grey', 9);
+  });
+
+  sc(71, '@Inject, senza new', 'dependency injection', S => {
+    U.code(S, 30, 130, 390, ['class PersonService {', '  @Inject', '  NameUtil util;', '}'], { hl: [[.5, 1e9, 2]] });
+    B(S, 520, 140, 330, 'container CDI', 'blue', .3, { sub: 'attivato da beans.xml' });
+    A(S, 425, 171, 515, 171, 1.5, 'amber');
+    B(S, 570, 260, 230, 'AllCaps', 'green', 2.5); A(S, 685, 207, 685, 255, 2.3, 'green');
+    B(S, 570, 340, 230, '@Title TitleCase', 'amber', 5);
+    G(S, [[570, 283], [420, 210]], 3.5, 'green');
+    T(S, 225, 330, 'due bean: dipendenza ambigua', 5.5, { fill: U.col('red') });
+    T(S, 225, 375, '@Inject @Title NameUtil util;', 7, { mono: true, size: 18 });
+    G(S, [[570, 363], [425, 375]], 7.5, 'amber');
+    U.say(S, 880, 470, 'il qualifier toglie il dubbio; senza, vale @Default', 'green', 8.8);
+  });
+  sc(73, 'Gli scope', 'quanto vive un bean', S => {
+    ['richiesta', 'sessione', 'applicazione'].forEach((n, i) => T(S, 330 + i * 210, 150, n, 0));
+    [['Anna, 1ª', 180, ['R1', 'S1', 'A1'], 1], ['Anna, 2ª', 260, ['R2', 'S1', 'A1'], 3.5], ['Bruno', 340, ['R3', 'S2', 'A1'], 6]].forEach(([n, y, ids, a], j) => {
+      B(S, 40, y, 160, n, 'blue', a);
+      ids.forEach((id, i) => { const nuovo = j === 0 || id !== [['R1', 'S1', 'A1'], ['R2', 'S1', 'A1']][0][i]; B(S, 250 + i * 210, y, 160, id + (nuovo && !(j === 2 && i === 2) ? ' nuovo' : ' stesso'), nuovo ? 'green' : 'grey', a + .4 + i * .4); });
+    });
+    U.say(S, 880, 460, 'il bean di applicazione è uno solo per tutti', 'amber', 8.5);
+  });
+
+  sc(81, 'Coda e topic', 'messaggistica', S => {
+    B(S, 40, 190, 170, 'negozio', 'blue', .2); B(S, 320, 190, 220, 'coda', 'amber', .2);
+    B(S, 660, 150, 180, 'consumer 1', 'green', .2); B(S, 660, 230, 180, 'consumer 2', 'green', .2);
+    A(S, 215, 213, 315, 213, 1, 'blue'); G(S, [[215, 213], [315, 213]], 1.2, 'amber');
+    A(S, 545, 200, 655, 173, 2.5, 'amber'); G(S, [[545, 200], [655, 173]], 2.8, 'amber');
+    T(S, 440, 265, 'ogni messaggio a uno solo', 3.5, { size: 17 });
+    B(S, 40, 370, 170, 'publisher', 'blue', 4.5); B(S, 320, 370, 220, 'topic', 'amber', 4.5);
+    B(S, 660, 330, 180, 'subscriber A', 'green', 4.5); B(S, 660, 410, 180, 'subscriber B', 'green', 4.5);
+    A(S, 215, 393, 315, 393, 5, 'blue'); G(S, [[215, 393], [315, 393]], 5.3, 'amber');
+    A(S, 545, 383, 655, 353, 6.5, 'amber'); A(S, 545, 403, 655, 433, 6.5, 'amber'); G(S, [[545, 383], [655, 353]], 6.8, 'amber'); G(S, [[545, 403], [655, 433]], 6.8, 'amber');
+    U.say(S, 880, 495, 'sul topic una copia per ogni iscritto', 'green', 8);
+  });
+  sc(83, 'Dal factory al messaggio', 'architettura JMS', S => {
+    B(S, 280, 130, 320, 'ConnectionFactory', 'blue', .3, { sub: 'preparata nel server' });
+    A(S, 440, 197, 440, 245, 1.5); B(S, 340, 250, 200, 'JMSContext', 'amber', 2, { sub: 'createContext()' });
+    A(S, 340, 300, 220, 345, 3, 'blue'); A(S, 540, 300, 660, 345, 3.3, 'green');
+    B(S, 60, 350, 200, 'producer', 'blue', 3.5); B(S, 620, 350, 200, 'consumer', 'green', 3.8);
+    B(S, 340, 350, 200, 'destinazione', 'grey', 4.5);
+    A(S, 265, 373, 335, 373, 5, 'blue'); G(S, [[265, 373], [335, 373]], 5.3, 'amber'); A(S, 545, 373, 615, 373, 6.5, 'green'); G(S, [[545, 373], [615, 373]], 6.8, 'amber');
+    U.say(S, 880, 470, 'il messaggio ha header, property e body', 'grey', 8);
+  });
+  sc(85, 'Un client JMS', 'inviare e ricevere', S => {
+    U.code(S, 40, 130, 800, ['context.createProducer().send(queue, msg);', 'context.createConsumer(queue).receiveNoWait();'], { hl: [[1, 5.5, 0], [5.5, 1e9, 1]] });
+    B(S, 40, 290, 160, 'EJB', 'blue', .2); S.rect(280, 275, 360, 76, { fill: '#2A2110', stroke: U.col('amber'), r: 12 }); T(S, 460, 380, 'coda', 0);
+    B(S, 700, 290, 150, 'consumer', 'green', 5);
+    ['ciao 1', 'ciao 2', 'ciao 3'].forEach((s, i) => { const x = 565 - i * 105, a = 1 + i; U.tok(S, 120, 313, s, 'blue', a, { mv: i === 0 ? [[a, 120, 313], [a + .8, x, 313], [6, x, 313], [7, 775, 390]] : [[a, 120, 313], [a + .8, x, 313]] }); });
+    U.say(S, 880, 440, 'send() non aspetta; esce per primo il più vecchio', 'green', 7.5);
+    T(S, 440, 500, 'coda vuota: receiveNoWait() restituisce null', 8.8, { size: 17 });
+  });
+  sc(87, 'Message-driven bean', 'il container chiama', S => {
+    U.code(S, 40, 130, 800, ['@MessageDriven(... destinationLookup ...)', 'public void onMessage(Message m) { }'], { hl: [[3, 1e9, 1]] });
+    B(S, 40, 330, 180, 'coda', 'amber', .3, { h: 60 });
+    S.zone(470, 250, 370, 210, 'pool di MDB', {});
+    [0, 1, 2].forEach(i => { const y = 290 + i * 55; B(S, 560, y, 220, 'bean ' + (i + 1), 'green', .3); G(S, [[225, 360], [555, y + 23]], 2 + i * .8, 'amber'); A(S, 225, 360, 555, y + 23, 2 + i * .8, 'amber'); });
+    U.say(S, 880, 490, 'più messaggi, più istanze insieme; poi tornano nel pool', 'green', 5.5);
+  });
+
+  sc(91, 'Chi sei, cosa puoi fare', 'JAAS', S => {
+    U.who(S, 100, 190, 'shadowman', .2);
+    B(S, 250, 190, 220, 'autenticazione', 'amber', 1.5, { h: 60, sub: 'sei davvero tu?' }); A(S, 170, 220, 245, 220, 1.2);
+    B(S, 560, 190, 240, 'autorizzazione', 'blue', 3, { h: 60, sub: 'quale ruolo hai?' }); A(S, 475, 220, 555, 220, 2.7);
+    U.code(S, 60, 340, 420, ['@RolesAllowed({"admin","qa"})', '@PermitAll', '@RolesAllowed("admin")'], { hl: [[5, 6.5, 0], [6.5, 8, 1], [8, 1e9, 2]] });
+    T(S, 650, 365, 'admin e qa', 5); T(S, 650, 395, 'tutti i ruoli', 6.5); T(S, 650, 425, 'solo admin', 8);
+    U.say(S, 880, 495, 'prima si verifica l\'identità, poi si decide', 'green', 9);
+  });
+  sc(93, 'La security domain', 'login module', S => {
+    B(S, 40, 250, 190, 'richiesta', 'blue', .2, { sub: 'BASIC' }); B(S, 330, 250, 210, 'security domain', 'amber', .2, { sub: 'jboss-web.xml' });
+    A(S, 235, 281, 325, 281, 1, 'blue'); G(S, [[235, 281], [325, 281]], 1.2, 'blue');
+    [['RealmDirect', 'file di ApplicationRealm', 140, 2.5], ['UsersRoles', 'file di proprietà: test', 250, 4], ['Database', 'produzione', 360, 5.5]].forEach(([n, s, y, a]) => { B(S, 640, y, 210, n, 'green', a, { sub: s }); A(S, 545, 281, 635, y + 31, a + .2, 'green'); });
+    U.say(S, 880, 480, 'cambia la domain, non il codice', 'green', 7);
+  });
+  sc(95, 'La REST API protetta', 'ruoli e codici', S => {
+    B(S, 600, 230, 240, '/api/persons', 'blue', .2, { h: 110, sub: 'security-constraint' });
+    U.who(S, 100, 150, 'customer: guest', .3, 'amber'); U.who(S, 100, 350, 'owner: admin', .3, 'green');
+    A(S, 190, 175, 595, 260, 1.5, 'amber'); G(S, [[190, 175], [595, 260]], 1.8, 'amber'); T(S, 380, 195, 'GET → 200', 2.8, { mono: true });
+    T(S, 380, 265, 'POST → 403', 4.5, { mono: true, fill: U.col('red') });
+    A(S, 190, 375, 595, 310, 6, 'green'); G(S, [[190, 375], [595, 310]], 6.3, 'green'); T(S, 390, 385, 'POST → 200', 7.3, { mono: true });
+    U.say(S, 880, 490, 'il ruolo decide, non solo la password', 'green', 8.5);
+  });
+
+  const I = U.info;
+  I('s11', 'Applicazioni enterprise', '<p>Servono molti utenti e sistemi esterni insieme: devono essere scalabili e resilienti. La comunicazione può essere sincrona o asincrona, le transazioni tengono coerenti database e code, il controllo di accesso limita ogni tipo di utente.</p>', 1);
+  I('s13', 'Java EE e Java SE', '<p>Java EE è un insieme di API costruite su Java SE, fornite a runtime da un application server. Il web profile è il sottoinsieme per il web; il full profile aggiunge tra l\'altro messaggistica, web service e tutti gli EJB. Si distribuisce come JAR, WAR o EAR.</p>', 1);
+  I('s15', 'Java Community Process', '<p>Le specifiche nascono come JSR: approvate dall\'Executive Committee, scritte da un Expert Group. Il TCK è la suite di test di compatibilità. Java EE 7 è la JSR 342.</p>', 1);
+  I('s17', 'Architettura multi-tier', '<p>Client, web, business e dati hanno compiti separati: ogni tier scala e si aggiorna per conto suo.</p>', 1);
+  I('s19', 'JBDS e Maven', '<p>Maven legge il <code>pom.xml</code>, scarica le dipendenze e produce l\'artifact in <code>target/</code>. Gli scope compile e runtime finiscono nel WAR; test e provided no.</p>', 1);
+  I('s21', 'Application server', '<p>EAP, basato su WildFly, ha un core piccolo che carica moduli, ciascuno con il suo classloader. Web ed EJB container gestiscono i componenti e rendono dichiarative sicurezza e transazioni.</p>', 2);
+  I('s23', 'Risorse JNDI', '<p>Il componente chiede un nome logico, per esempio con <code>@Resource</code>, e riceve la risorsa. Il binding si configura sul server.</p>', 2);
+  I('s25', 'Pacchettizzare e distribuire', '<p>Il server legge descrittori e annotazioni; se ci sono entrambi vince il descrittore. <code>maven-war-plugin</code>, <code>maven-ear-plugin</code> e <code>wildfly-maven-plugin</code> costruiscono e distribuiscono.</p>', 2);
+  I('s31', 'Da POJO a EJB', '<p>Con un\'annotazione il server gestisce thread, concorrenza, transazioni e sicurezza. Stateless: istanze dal pool; stateful: una per client; singleton: una sola. Serve il costruttore senza argomenti.</p>', 3);
+  I('s33', 'EJB locali e remoti', '<p>Nella stessa JVM basta <code>@EJB</code>. Un client esterno richiede un\'interfaccia <code>@Remote</code> e un lookup con nome di applicazione, modulo, bean e interfaccia.</p>', 3);
+  I('s35', 'Ciclo di vita', '<p>Lo stateful può essere passivato su disco e riattivato. Lo stateless ha due soli stati e un pool. Il singleton è uno solo, anche creato all\'avvio con <code>@Startup</code>.</p>', 3);
+  I('s37', 'Transazioni', '<p>Con CMT (default) il container apre e chiude la transazione; un\'eccezione runtime fa rollback. REQUIRED è il default. Con BMT si usa <code>UserTransaction</code>.</p>', 3);
+  I('s41', 'API di persistenza', '<p>Un ORM dietro JPA fa da ponte tra oggetti e tabelle. La persistence unit è l\'insieme delle entity più <code>persistence.xml</code>; <code>@Id</code> è obbligatorio.</p>', 4);
+  I('s43', 'Persistere i dati', '<p>Stati: new, managed, detached, removed. <code>merge()</code> riporta managed una detached; <code>find()</code>, <code>refresh()</code> e <code>clear()</code> gestiscono il persistence context.</p>', 4);
+  I('s45', 'Bean Validation', '<p>La regola si annota una volta sull\'oggetto (JSR 349) e viene controllata prima di persistere, oppure a mano con un <code>Validator</code>.</p>', 4);
+  I('s47', 'Le query', '<p>JPQL parla di entity e attributi. Parametri con nome o posizionali; una <code>@NamedQuery</code> è analizzata all\'avvio.</p>', 4);
+  I('s51', 'Relazioni', '<p>La foreign key evita di ricopiare i dati. <code>@ManyToOne</code> con <code>@JoinColumn</code> sta sul lato dei molti; il lato inverso usa <code>mappedBy</code>. LAZY carica solo quando serve.</p>', 5);
+  I('s53', 'Many-to-many', '<p>Serve una join-table. Un solo lato è owner, con <code>@JoinTable</code>; l\'altro dichiara <code>mappedBy</code>.</p>', 5);
+  I('s61', 'Web service', '<p>Un\'API riusabile da web, mobile e altri sistemi. JAX-RS (RESTEasy) per REST con messaggi piccoli; JAX-WS (JBossWS) per SOAP, descritto da WSDL.</p>', 6);
+  I('s63', 'REST con JAX-RS', '<p><code>@ApplicationPath</code> e <code>@Path</code> compongono l\'URI; il metodo HTTP sceglie l\'operazione. <code>@Consumes</code>, <code>@Produces</code>, <code>@PathParam</code>, <code>@QueryParam</code>.</p>', 6);
+  I('s65', 'Consumare un servizio', '<p>Client, WebTarget, Response. La Basic Authentication codifica in Base64, non cifra: serve HTTPS.</p>', 6);
+  I('s71', 'Dependency e resource injection', '<p><code>@Inject</code> cerca un bean per tipo; con due candidati serve un qualifier. La resource injection usa JNDI; <code>@Produces</code> rende iniettabile per tipo ciò che non è un bean.</p>', 7);
+  I('s73', 'Gli scope', '<p>Richiesta, conversazione, sessione, applicazione decidono quanto vive il bean. <code>@Named</code> gli dà un nome per le pagine JSF.</p>', 7);
+  I('s81', 'La messaggistica', '<p>Point-to-point: un messaggio a un solo consumer. Publish-subscribe: una copia per ogni subscriber; con sottoscrizione durable arriva anche a chi era disconnesso.</p>', 8);
+  I('s83', 'Architettura JMS', '<p>Connection factory e destinazioni sono definite nel server. Dal <code>JMSContext</code> nascono producer e consumer.</p>', 8);
+  I('s85', 'Un client JMS', '<p><code>@Resource</code> inietta la coda, <code>@Inject</code> il JMSContext. <code>receiveNoWait()</code> non blocca, <code>receive()</code> aspetta.</p>', 8);
+  I('s87', 'Message-driven bean', '<p>Il container chiama <code>onMessage()</code> su un\'istanza del pool. L\'MDB non conserva stato; il tipo del messaggio si controlla con <code>instanceof</code>.</p>', 8);
+  I('s91', 'La specifica JAAS', '<p>Autenticazione, poi autorizzazione. Dichiarativa con <code>@RolesAllowed</code> e <code>@PermitAll</code>; programmatica con <code>isCallerInRole()</code> e <code>getCallerPrincipal()</code>.</p>', 9);
+  I('s93', 'Security domain', '<p><code>other</code> usa RealmDirect (ApplicationRealm, <code>add-user.sh</code>); UsersRoles per i test; il login module Database per la produzione.</p>', 9);
+  I('s95', 'Proteggere una REST API', '<p>Si abilita la sicurezza a ruoli di RESTEasy, con security-constraint, security-role e login-config. Senza il ruolo richiesto: 403.</p>', 9);
+})();
+
+/* AD183 · pannelli (640x380), capitoli 1-4: una seconda idea della stessa pagina di schemi */
+'use strict';
+(function () {
+  const U = M.U, B = U.bx, A = U.ar, G = U.go, T = U.tx, P = U.panel;
+  P('s11', 'un server cade, gli altri continuano', S => {
+    U.who(S, 70, 150, 'utenti', 0); ['server 1', 'server 2', 'server 3'].forEach((n, i) => B(S, 420, 70 + i * 100, 180, n, 'green', 0, i === 1 ? { t: [0, 2.5] } : {}));
+    B(S, 420, 170, 180, 'server 2 guasto', 'red', 2.5); [93, 293].forEach((y, i) => { A(S, 130, 180, 415, y, 3.2, 'blue'); G(S, [[130, 180], [415, y]], 3.6 + i * .4, 'blue'); });
+    U.say(S, 640, 350, 'resiliente', 'green', 5);
+  });
+  P('s13', 'JAR e WAR dentro un EAR', S => {
+    S.rect(180, 50, 280, 230, { fill: '#10243A', stroke: U.col('blue'), r: 12 }); T(S, 320, 80, 'negozio.ear', 0, { mono: true });
+    U.tok(S, 80, 130, 'web.war', 'green', .5, { mv: [[1, 80, 130], [2, 320, 130]] }); U.tok(S, 560, 190, 'ejb.jar', 'amber', .5, { mv: [[2.5, 560, 190], [3.5, 320, 190]] }); U.tok(S, 80, 250, 'util.jar', 'grey', .5, { mv: [[4, 80, 250], [5, 320, 240]] });
+    U.say(S, 640, 340, 'un\'unica unità da distribuire', 'green', 6);
+  });
+  P('s15', 'JSR 342: Java EE 7', S => {
+    B(S, 220, 40, 200, 'Java EE 7', 'blue', 0, { sub: 'JSR 342' });
+    ['EJB 3.2', 'JPA 2.1', 'JAX-RS 2.0', 'CDI 1.1', 'JMS 2.0', 'JAX-WS 2.2'].forEach((n, i) => B(S, 90 + (i % 2) * 260, 140 + Math.floor(i / 2) * 60, 200, n, i < 4 ? 'green' : 'amber', 1 + i * .5));
+    U.say(S, 640, 350, 'le ultime due: solo nel full profile', 'amber', 5);
+  });
+  P('s17', 'quando davanti non c\'è una persona', S => {
+    B(S, 30, 100, 170, 'programma', 'amber', 0); B(S, 250, 100, 140, 'web tier', 'blue', 0); B(S, 440, 100, 170, 'business + dati', 'green', 0);
+    A(S, 205, 123, 245, 123, 1); A(S, 395, 123, 435, 123, 1.6); G(S, [[115, 165], [525, 165]], 2.2, 'amber', 2);
+    T(S, 320, 230, 'HTTP · SOAP · REST · RMI', 4, { mono: true, size: 22 }); U.say(S, 640, 320, 'architettura B2B o web service', 'blue', 5);
+  });
+  P('s19', 'un comando, tre destinazioni', S => {
+    [['mvn package', 'target/', 60], ['mvn install', 'repository locale', 160], ['wildfly:deploy', 'server', 260]].forEach(([c, d, y], i) => {
+      B(S, 30, y, 200, c, 'blue', i * 2); A(S, 240, y + 23, 390, y + 23, i * 2 + .5, 'green'); G(S, [[240, y + 23], [390, y + 23]], i * 2 + .7, 'amber'); B(S, 400, y, 210, d, 'green', i * 2 + 1.6);
+    });
+  });
+  P('s21', 'il container ferma chi non è autorizzato', S => {
+    U.who(S, 60, 150, 'ospite', 0, 'red'); S.zone(230, 80, 380, 210, 'EJB container', {}); B(S, 420, 160, 160, 'EJB', 'green', 0);
+    B(S, 260, 140, 110, '@Roles', 'amber', 1, { h: 90 }); A(S, 115, 185, 255, 185, 2, 'red'); G(S, [[115, 185], [255, 185]], 2.3, 'red');
+    U.say(S, 640, 340, 'sicurezza dichiarativa: nessun controllo nel codice del metodo', 'green', 4);
+  });
+  P('s23', 'i nomi stanno in un albero', S => {
+    B(S, 30, 165, 170, 'java:jboss/', 'blue', 0);
+    [['datasources/ExampleDS', 50], ['jms/', 130], ['mail/', 210], ['ee/concurrency/', 290]].forEach(([n, y], i) => { A(S, 205, 188, 325, y + 23, .8 + i * .8); B(S, 330, y, 280, n, i ? 'grey' : 'green', 1.1 + i * .8); });
+  });
+  P('s25', 'descrittore contro annotazione', S => {
+    B(S, 60, 70, 220, '@annotazione', 'amber', 0); B(S, 360, 70, 220, 'descrittore XML', 'blue', 0);
+    A(S, 170, 125, 290, 210, 1.5, 'amber'); A(S, 470, 125, 350, 210, 1.5, 'blue'); B(S, 210, 215, 220, 'server', 'grey', 0);
+    U.tok(S, 320, 300, 'vince il descrittore', 'green', 3); U.say(S, 640, 350, 'meglio non duplicare', 'grey', 4.5);
+  });
+  P('s31', 'onMessage() senza chiamata diretta', S => {
+    B(S, 30, 140, 160, 'mittente', 'blue', 0); B(S, 250, 140, 140, 'coda', 'amber', 0); B(S, 450, 140, 160, 'MDB', 'green', 0);
+    A(S, 195, 163, 245, 163, .8); G(S, [[195, 163], [245, 163]], 1, 'amber', .7); A(S, 395, 163, 445, 163, 2.5); G(S, [[395, 163], [445, 163]], 2.8, 'amber', .7);
+    T(S, 530, 230, 'onMessage()', 3.6, { mono: true }); U.say(S, 640, 320, 'chi invia non aspetta e non conosce chi elabora', 'green', 4.5);
+  });
+  P('s33', 'il nome per il lookup ha quattro parti', S => {
+    [['applicazione', 'EAR'], ['modulo', 'JAR'], ['bean', 'classe'], ['interfaccia', '@Remote']].forEach(([n, s], i) => B(S, 20 + i * 154, 110, 138, n, ['blue', 'green', 'amber', 'grey'][i], .5 + i, { sub: s }));
+    A(S, 320, 185, 320, 250, 4.5); B(S, 170, 255, 300, 'ctx.lookup(nome)', 'blue', 5);
+    U.say(S, 640, 350, 'jndi.properties dice dove sta il server', 'grey', 6);
+  });
+  P('s35', 'stateless: prestito dal pool', S => {
+    S.zone(330, 60, 280, 240, 'pool', {}); [1, 2].forEach(i => B(S, 390, 100 + i * 60, 160, 'bean', 'green', 0)); U.who(S, 70, 130, 'client', 0);
+    U.tok(S, 470, 123, 'bean', 'blue', 0, { mv: [[1.5, 470, 123], [2.5, 190, 160], [4.5, 190, 160], [5.5, 470, 123]] });
+    U.say(S, 640, 340, 'a metodo finito torna nel pool', 'green', 6);
+  });
+  P('s37', 'REQUIRES_NEW sospende', S => {
+    B(S, 30, 80, 250, 'transazione A', 'blue', 0); B(S, 340, 180, 270, 'metodo REQUIRES_NEW', 'grey', 1);
+    A(S, 200, 135, 335, 200, 1.5); B(S, 340, 260, 270, 'transazione B: nuova', 'green', 2.5); U.tok(S, 155, 165, 'A sospesa', 'amber', 2.5, { t: [2.5, 5] }); U.tok(S, 155, 165, 'A riprende', 'green', 5);
+    U.say(S, 640, 355, 'B si chiude per conto suo', 'green', 6);
+  });
+  P('s41', 'chi genera l\'ID', S => {
+    T(S, 320, 45, '@GeneratedValue', 0, { mono: true, size: 22 });
+    [['AUTO', 'decide il provider'], ['SEQUENCE', 'sequenza del database'], ['IDENTITY', 'colonna identity'], ['TABLE', 'tabella di contatori']].forEach(([n, s], i) => { B(S, 60, 80 + i * 70, 200, n, 'blue', .8 + i); A(S, 265, 103 + i * 70, 340, 103 + i * 70, 1 + i); B(S, 345, 80 + i * 70, 240, s, 'green', 1.2 + i); });
+  });
+  P('s43', 'detached: il database non lo sa', S => {
+    B(S, 60, 80, 220, 'name = "libro"', 'amber', 0, { t: [0, 1.5] }); B(S, 60, 80, 220, 'name = "disco"', 'amber', 1.5); T(S, 170, 60, 'oggetto detached', 0);
+    U.db(S, 490, 110, 'libro', 0); T(S, 340, 180, 'setName() non basta', 2.5);
+    T(S, 320, 250, 'em.merge(item)', 4, { mono: true, size: 22 }); A(S, 285, 103, 440, 103, 4.5, 'green'); G(S, [[285, 103], [440, 103]], 4.8, 'green');
+    U.say(S, 640, 330, 'torna managed e la riga si aggiorna', 'green', 6);
+  });
+  P('s45', 'validare a mano', S => {
+    B(S, 30, 90, 180, 'Item', 'blue', 0); A(S, 215, 113, 275, 113, 1); B(S, 280, 90, 190, 'validate()', 'amber', 1.3);
+    A(S, 375, 140, 375, 190, 2.2); ['name: troppo corto', 'price: mancante'].forEach((s, i) => B(S, 230, 200 + i * 60, 290, s, 'red', 3 + i));
+    U.say(S, 640, 345, 'torna l\'insieme di tutte le violazioni', 'grey', 5.5);
+  });
+  P('s47', 'named query: errore subito', S => {
+    U.code(S, 30, 30, 580, ['@NamedQuery(name = "findAll",', '  query = "select i from Item i")'], {});
+    B(S, 60, 190, 220, 'avvio', 'blue', 1.5, { sub: 'query analizzata' }); A(S, 290, 221, 350, 221, 2.5); B(S, 360, 190, 230, 'uso', 'green', 3, { sub: 'createNamedQuery()' });
+    U.say(S, 640, 330, 'l\'errore di sintassi non aspetta il primo utente', 'green', 4.5);
+  });
+})();
+
+/* AD183 · pannelli, capitoli 5-9 */
+'use strict';
+(function () {
+  const U = M.U, B = U.bx, A = U.ar, G = U.go, T = U.tx, P = U.panel;
+  P('s51', 'lazy o JOIN FETCH', S => {
+    B(S, 60, 60, 180, 'User', 'blue', 0); B(S, 400, 60, 180, 'Group', 'grey', 0);
+    T(S, 320, 150, 'LAZY: il gruppo non è caricato', .8); U.tok(S, 320, 190, 'LazyInitializationException', 'red', 2.5); T(S, 320, 230, 'se la connessione è già chiusa', 2.8, { size: 17 });
+    A(S, 245, 83, 395, 83, 4.5, 'green'); G(S, [[245, 83], [395, 83]], 4.8, 'green'); T(S, 320, 300, 'JOIN FETCH', 4.5, { mono: true, size: 22 });
+    U.say(S, 640, 350, 'caricato subito, ma solo in quella query', 'green', 6);
+  });
+  P('s53', 'un solo owner', S => {
+    B(S, 30, 60, 220, 'Student', 'blue', 0, { sub: '@JoinTable' }); B(S, 390, 60, 220, 'SchoolClass', 'green', 0, { sub: 'mappedBy="classes"' });
+    B(S, 220, 230, 200, 'join-table', 'amber', 0); A(S, 140, 128, 260, 225, 1.5, 'blue'); G(S, [[140, 128], [260, 225]], 2, 'blue');
+    U.say(S, 640, 330, 'la coppia si scrive una volta sola', 'green', 3.5);
+  });
+  P('s61', 'REST o SOAP', S => {
+    B(S, 30, 70, 200, 'JAX-RS', 'green', 0, { sub: 'RESTEasy' }); B(S, 30, 210, 200, 'JAX-WS', 'amber', 0, { sub: 'JBossWS' });
+    U.tok(S, 320, 100, '{ JSON }', 'green', 1, { mv: [[1, 290, 100], [2, 530, 100]] });
+    B(S, 270, 210, 340, '<Envelope> … XML … </Envelope>', 'amber', 2.5, { h: 62 });
+    U.say(S, 640, 340, 'SOAP si descrive con un WSDL', 'grey', 4);
+  });
+  P('s63', 'la richiesta sbagliata: 415', S => {
+    U.code(S, 30, 30, 580, ['@Consumes("application/json")', '@POST'], {});
+    B(S, 40, 200, 170, 'client', 'blue', 0); B(S, 430, 200, 170, 'metodo', 'green', 0);
+    U.tok(S, 130, 280, 'XML', 'amber', 1, { mv: [[1.5, 130, 280], [2.5, 390, 222]], t: [1, 3] }); U.tok(S, 320, 280, 'HTTP 415', 'red', 3.2); A(S, 425, 222, 215, 222, 3.2, 'red');
+  });
+  P('s65', 'Base64 non è cifratura', S => {
+    B(S, 30, 50, 250, 'studente:segreto', 'blue', 0); A(S, 285, 73, 345, 73, 1); B(S, 350, 50, 260, 'c3R1ZGVudGU6c2VncmV0bw==', 'amber', 1.3);
+    U.who(S, 320, 160, 'chi intercetta', 2.5, 'red'); A(S, 480, 100, 395, 165, 3, 'red'); T(S, 530, 220, 'la legge subito', 3.5);
+    U.say(S, 640, 340, 'serve HTTPS, che cifra tutta la richiesta', 'green', 5);
+  });
+  P('s71', 'un producer per il Logger', S => {
+    U.code(S, 30, 30, 580, ['@Produces', 'Logger produceLog(InjectionPoint ip)'], {});
+    B(S, 60, 200, 200, 'produceLog()', 'amber', .5); B(S, 400, 200, 210, '@Inject Logger log', 'blue', .5);
+    A(S, 265, 223, 395, 223, 2, 'green'); G(S, [[265, 223], [395, 223]], 2.3, 'green');
+    U.say(S, 640, 320, 'iniettabile per tipo anche se non è un bean', 'green', 4);
+  });
+  P('s73', 'due schede, una sessione', S => {
+    B(S, 30, 70, 180, 'scheda 1', 'blue', 0); B(S, 30, 210, 180, 'scheda 2', 'blue', 1.5);
+    B(S, 250, 70, 180, 'conversazione 1', 'green', .5); B(S, 250, 210, 180, 'conversazione 2', 'amber', 2);
+    B(S, 470, 140, 150, 'sessione', 'grey', .5, { h: 62, sub: 'stesso cookie' }); A(S, 435, 93, 465, 160, 2.8); A(S, 435, 233, 465, 185, 2.8);
+    U.say(S, 640, 330, 'inizio e fine della conversazione li decide l\'applicazione', 'green', 4);
+  });
+  P('s81', 'senza acknowledge torna in coda', S => {
+    B(S, 40, 140, 200, 'coda', 'amber', 0); B(S, 420, 140, 190, 'consumer', 'green', 0, { t: [0, 3] }); B(S, 420, 140, 190, 'consumer caduto', 'red', 3);
+    U.tok(S, 140, 110, 'ordine 7', 'blue', .5, { mv: [[1.5, 140, 110], [2.5, 515, 110], [4, 515, 110], [5.5, 140, 110]] });
+    U.say(S, 640, 300, 'il messaggio resta per un nuovo tentativo', 'green', 6);
+  });
+  P('s83', 'com\'è fatto un messaggio', S => {
+    [['header', 'stabiliti da JMS', 'blue'], ['property', 'coppie libere', 'green'], ['body', 'uno di sei tipi', 'amber']].forEach(([n, s, c], i) => B(S, 170, 50 + i * 80, 300, n, c, .5 + i * 1.2, { h: 66, sub: s }));
+    U.say(S, 640, 340, 'per chi riceve le property sono in sola lettura', 'grey', 4.5);
+  });
+  P('s85', 'un factory diverso', S => {
+    U.code(S, 30, 30, 580, ['@Inject', '@JMSConnectionFactory("jms/MioFactory")', 'JMSContext context;'], { hl: [[2.5, 1e9, 1]] });
+    B(S, 60, 220, 220, 'factory di default', 'grey', 0); B(S, 360, 220, 220, 'jms/MioFactory', 'green', 2.5); A(S, 470, 140, 470, 215, 3, 'green');
+    U.say(S, 640, 330, 'senza annotazione si usa quello di default', 'grey', 4.5);
+  });
+  P('s87', 'tipo inatteso: si segnala', S => {
+    U.code(S, 30, 30, 580, ['if (m instanceof TextMessage) { ... }', 'else log.warning("tipo inatteso");'], { hl: [[1.5, 3.5, 0], [5, 1e9, 1]] });
+    U.tok(S, 60, 200, 'testo', 'green', .5, { mv: [[.5, 80, 200], [1.5, 320, 200]], t: [.5, 3.5] }); U.tok(S, 320, 260, 'elaborato', 'green', 2, { t: [2, 3.5] });
+    U.tok(S, 320, 200, 'byte', 'red', 4, { mv: [[4, 80, 200], [5, 320, 200]] }); U.tok(S, 320, 260, 'nel log', 'amber', 5.5);
+    U.say(S, 640, 340, 'il bean non fallisce', 'green', 6.5);
+  });
+  P('s91', 'sicurezza programmatica', S => {
+    U.code(S, 30, 30, 580, ['@Resource EJBContext ctx;', 'ctx.getCallerPrincipal().getName()', 'ctx.isCallerInRole("admin")'], { hl: [[1, 3, 1], [3, 1e9, 2]] });
+    U.tok(S, 180, 210, '"shadowman"', 'blue', 1.5); U.tok(S, 460, 210, 'false', 'red', 3.5);
+    A(S, 460, 232, 460, 268, 4.5); U.tok(S, 460, 290, 'risposta del metodo', 'amber', 5);
+  });
+  P('s93', 'il login module Database', S => {
+    B(S, 30, 140, 210, 'login module', 'amber', 0); U.db(S, 500, 160, 'utenti', 0);
+    A(S, 245, 150, 450, 135, 1, 'blue'); T(S, 345, 110, 'principalsQuery', 1, { mono: true, size: 17 }); G(S, [[245, 150], [450, 135]], 1.3, 'blue');
+    A(S, 245, 180, 450, 195, 3, 'green'); T(S, 345, 230, 'rolesQuery', 3, { mono: true, size: 17 }); G(S, [[245, 180], [450, 195]], 3.3, 'green');
+    U.say(S, 640, 330, 'condiviso tra più server, con backup propri', 'green', 5);
+  });
+  P('s95', 'DELETE e @DenyAll', S => {
+    [['GET', 'guest, admin', 'green'], ['POST', 'admin', 'amber'], ['DELETE', 'admin', 'amber']].forEach(([m, r, c], i) => { B(S, 120, 50 + i * 70, 160, m, c, .5 + i); B(S, 320, 50 + i * 70, 200, r, 'grey', .8 + i); });
+    U.say(S, 640, 330, '@DenyAll chiuderebbe un metodo a tutti i ruoli', 'red', 4.5);
+  });
+})();
+
+window.addEventListener('load',()=>{M.ICON=window.__ICONS;M.init();});
+</script>
+
+<!-- WM-FV:start -->
+<style>
+.wm-fv-tile{position:fixed;inset:0;pointer-events:none;z-index:2147483000;opacity:.08;background-image:url("data:image/svg+xml,<svg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27420%27%20height=%27260%27><text%20x=%27210%27%20y=%27130%27%20text-anchor=%27middle%27%20transform=%27rotate%28-24%20210%20130%29%27%20font-family=%27sans-serif%27%20font-size=%2720%27%20fill=%27%23888%27>%C2%A9%202026%20Federico%20Volpe%20%C2%B7%20AD183</text></svg>")}
+.wm-fv-foot{position:fixed;left:8px;bottom:5px;z-index:2147483001;pointer-events:none;font:11px/1.2 sans-serif;color:#999;opacity:.85}
+.wm-fv-off .wm-fv-tile,.wm-fv-off .wm-fv-foot{display:none}
+@media print{.wm-fv-tile{opacity:.12}}
+</style>
+<div class="wm-fv-tile" aria-hidden="true"></div>
+<div class="wm-fv-foot">© 2026 Federico Volpe · AD183 · CC BY-NC-ND 4.0 · uso didattico, vietata la ridistribuzione</div>
+<script>try{if(window.parent!==window&&window.parent.document)document.documentElement.classList.add("wm-fv-off")}catch(e){}</script>
+<!-- WM-FV:end -->
+</body></html>
